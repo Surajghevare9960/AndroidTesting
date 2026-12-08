@@ -1,0 +1,46 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------------------< org.example:HRMS >--------------------------
+[INFO] Building HRMS 1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ HRMS ---
+[INFO] skip non existing resourceDirectory C:\Users\Heli\Suraj\AndroidTesting-master\AndroidTesting-master\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.11.0:compile (default-compile) @ HRMS ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ HRMS ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.11.0:testCompile (default-testCompile) @ HRMS ---
+[INFO] Nothing to compile - all classes are up to date
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ HRMS ---
+[INFO] Using auto detected provider org.apache.maven.surefire.testng.TestNGProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running TestSuite
+? Driver initialised ? http://127.0.0.1:4723/
+2026-09-02T09:42:24.603571500Z main ERROR Log4j2 could not find a logging implementation. Please add log4j-core to the classpath. Using SimpleLogger to log to the console...
+Already on Login screen ? skipping next screen
+? Navigated to: Dashboard
+? Excel saved ? test-output/HRMS_TestReport.xlsx
+? Screenshot attached to Allure for: navigateToMyProfileFromDashboard
+??  clickMenu failed: Expected condition failed: waiting for element to be clickable, but the element was not found: org.openqa.selenium.NoSuchElementException: An element could not be located on the page using the given search parameters..
+(tried for 20 seconds with 500 milliseconds interval)
+Build info: version: '4.48.0', revision: '27f5213 27f5213055e28398a5105b7892b7a3bb2012a6ef'
+System info: os.name: 'Windows 11', os.arch: 'amd64', os.version: '10.0', java.version: '21.0.9'
+Driver info: io.appium.java_client.android.AndroidDriver
+Capabilities {appium:adbExecTimeout: 30000, appium:appActivity: com.orange.payroll.Activity..., appium:appPackage: com.orange.payroll, appium:autoGrantPermissions: true, appium:automationName: UiAutomator2, appium:databaseEnabled: false, appium:desired: {adbExecTimeout: 30000, appActivity: com.orange.payroll.Activity..., appPackage: com.orange.payroll, autoGrantPermissions: true, automationName: UiAutomator2, deviceName: JFJVZ5P7O7ORCQIR, fullReset: false, ignoreHiddenApiPolicyError: true, newCommandTimeout: 300, noReset: true, platformName: ANDROID, uiautomator2ServerInstallTimeout: 60000, uiautomator2ServerLaunchTimeout: 60000}, appium:deviceApiLevel: 36, appium:deviceManufacturer: OPPO, appium:deviceModel: CPH2889, appium:deviceName: JFJVZ5P7O7ORCQIR, appium:deviceScreenDensity: 320, appium:deviceScreenSize: 720x1570, appium:deviceUDID: JFJVZ5P7O7ORCQIR, appium:fullReset: false, appium:ignoreHiddenApiPolicyError: true, appium:javascriptEnabled: true, appium:locationContextEnabled: false, appium:networkConnectionEnabled: true, appium:newCommandTimeout: 300, appium:noReset: true, appium:pixelRatio: 2, appium:platformVersion: 16, appium:statBarHeight: 64, appium:takesScreenshot: true, appium:uiautomator2ServerInstallTimeout: 60000, appium:uiautomator2ServerLaunchTimeout: 60000, appium:viewportRect: {height: 1506, left: 0, top: 64, width: 720}, appium:warnings: {}, appium:webStorageEnabled: false, platformName: ANDROID}
+Session ID: 98919d3a-c822-41d6-b22c-684da3d4f99c
+??  My Profile click failed: Expected condition failed: waiting for element found by By.id: com.orange.payroll:id/profilePic to be clickable, but the element was not found: org.openqa.selenium.NoSuchElementException: An element could not be located on the page using the given search parameters..
+(tried for 20 seconds with 500 milliseconds interval)
+Build info: version: '4.48.0', revision: '27f5213 27f5213055e28398a5105b7892b7a3bb2012a6ef'
+System info: os.name: 'Windows 11', os.arch: 'amd64', os.version: '10.0', java.version: '21.0.9'
+Driver info: io.appium.java_client.android.AndroidDriver
+Capabilities {appium:adbExecTimeout: 30000, appium:appActivity: com.orange.payroll.Activity..., appium:appPackage: com.orange.payroll, appium:autoGrantPermissions: true, appium:automationName: UiAutomator2, appium:databaseEnabled: false, appium:desired: {adbExecTimeout: 30000, appActivity: com.orange.payroll.Activity..., appPackage: com.orange.payroll, autoGrantPermissions: true, automationName: UiAutomator2, deviceName: JFJVZ5P7O7ORCQIR, fullReset: false, ignoreHiddenApiPolicyError: true, newCommandTimeout: 300, noReset: true, platformName: ANDROID, uiautomator2ServerInstallTimeout: 60000, uiautomator2ServerLaunchTimeout: 60000}, appium:deviceApiLevel: 36, appium:deviceManufacturer: OPPO, appium:deviceModel: CPH2889, appium:deviceName: JFJVZ5P7O7ORCQIR, appium:deviceScreenDensity: 320, appium:deviceScreenSize: 720x1570, appium:deviceUDID: JFJVZ5P7O7ORCQIR, appium:fullReset: false, appium:ignoreHiddenApiPolicyError: true, appium:javascriptEnabled: true, appium:locationContextEnabled: false, appium:networkConnectionEnabled: true, appium:newCommandTimeout: 300, appium:noReset: true, appium:pixelRatio: 2, appium:platformVersion: 16, appium:statBarHeight: 64, appium:takesScreenshot: true, appium:uiautomator2ServerInstallTimeout: 60000, appium:uiautomator2ServerLaunchTimeout: 60000, appium:viewportRect: {height: 1506, left: 0, top: 64, width: 720}, appium:warnings: {}, appium:webStorageEnabled: false, platformName: ANDROID}
+Session ID: 98919d3a-c822-41d6-b22c-684da3d4f99c

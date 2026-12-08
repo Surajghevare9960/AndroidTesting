@@ -102,15 +102,19 @@ public class HRMSDataExcelManager {
         ));
 
         // ── Approvals (Leave Pending) ────────────────────────────────────
+        // ── Approvals (Leave Pending) ────────────────────────────────────
         r.add(new ModuleSheet(
-            "Approvals_Leave",
-            null,   // no settings table for approvals
-            "SELECT la.leave_id, e.emp_name, la.leave_type, " +
-            "la.from_date, la.to_date, la.period, la.status, la.applied_on " +
-            "FROM leave_applications la " +
-            "JOIN employees e ON la.emp_code = e.emp_code " +
-            "WHERE la.status IN ('Pending','Applied') " +
-            "ORDER BY la.applied_on DESC LIMIT 100"
+                "Approvals Count",
+
+                // Employee Details
+                "SELECT Cmp_ID, Emp_ID, Emp_Code, Emp_Full_Name " +
+                        "FROM V0080_EMP_MASTER_DETAIL " +
+                        "WHERE Cmp_ID = 3 AND Emp_ID = 3574",
+
+                // Stored Procedure returning multiple tables
+                "EXEC SP_Mobile_HRMS_WebService_GETCOUNT " +
+                        "@Cmp_ID=3, " +
+                        "@Emp_ID=3574"
         ));
 
         // ── Salary ───────────────────────────────────────────────────────
@@ -346,22 +350,39 @@ public class HRMSDataExcelManager {
         List<String> cols = new ArrayList<>();
         List<List<String>> rows = new ArrayList<>();
 
-        try (Statement stmt = conn.createStatement();
-             ResultSet rs   = stmt.executeQuery(sql)) {
+        try (Statement stmt = conn.createStatement()) {
 
-            ResultSetMetaData meta = rs.getMetaData();
-            int colCount = meta.getColumnCount();
-            for (int i = 1; i <= colCount; i++) cols.add(meta.getColumnLabel(i));
+            boolean hasResults = stmt.execute(sql);
 
-            while (rs.next()) {
-                List<String> row = new ArrayList<>();
-                for (int i = 1; i <= colCount; i++) {
-                    String v = rs.getString(i);
-                    row.add(v != null ? v : "NULL");
+            while (hasResults) {
+
+                try (ResultSet rs = stmt.getResultSet()) {
+
+                    ResultSetMetaData meta = rs.getMetaData();
+                    int colCount = meta.getColumnCount();
+
+                    List<String> colss = new ArrayList<>();
+
+                    for (int i = 1; i <= colCount; i++) {
+                        cols.add(meta.getColumnLabel(i));
+                    }
+
+                    while (rs.next()) {
+
+                        List<String> row = new ArrayList<>();
+
+                        for (int i = 1; i <= colCount; i++) {
+                            String v = rs.getString(i);
+                            row.add(v != null ? v : "NULL");
+                        }
+
+                        rows.add(row);
+                    }
                 }
-                rows.add(row);
-            }
 
+                // Move to next table/resultset
+                hasResults = stmt.getMoreResults();
+            }
         } catch (SQLException e) {
             Row errRow = sheet.createRow(startRow++);
             errRow.createCell(1).setCellValue("⚠ Query error: " + e.getMessage());

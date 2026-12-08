@@ -83,8 +83,10 @@ public class ExtentReportListener implements ITestListener {
 
     @Override
     public void onTestSkipped(ITestResult result) {
-        testNode.get().log(Status.SKIP,
-                "⚠️ SKIPPED: " + result.getThrowable().getMessage());
+        String reason = (result.getThrowable() != null)
+                ? result.getThrowable().getMessage()
+                : "No reason provided";
+        testNode.get().log(Status.SKIP, "⚠️ SKIPPED: " + reason);
     }
 
     // -----------------------------------------------------------------------

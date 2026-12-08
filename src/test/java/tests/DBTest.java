@@ -70,7 +70,7 @@ public class DBTest {
             runSampleQuery(con);
 
         } catch (Exception e) {
-            System.err.println("❌ Error during test: " + e.getMessage());
+            System.err.println(" Error during test: " + e.getMessage());
             e.printStackTrace();
         } finally {
             closeConnection(con);
@@ -83,21 +83,21 @@ public class DBTest {
     private static Connection openConnection() {
         try {
             Class.forName(DRIVER);
-            System.out.println("✅ Driver loaded  : " + DRIVER);
+            System.out.println("Driver loaded  : " + DRIVER);
 
             Connection con = DriverManager.getConnection(URL, USERNAME, PASSWORD);
-            System.out.println("✅ Connected       : " + URL);
+            System.out.println("Connected       : " + URL);
             System.out.println();
             return con;
 
         } catch (ClassNotFoundException e) {
-            System.err.println("❌ Driver not found: " + DRIVER);
+            System.err.println(" Driver not found: " + DRIVER);
             System.err.println("   Make sure mssql-jdbc is in pom.xml dependencies.");
             e.printStackTrace();
             return null;
 
         } catch (SQLException e) {
-            System.err.println("❌ Connection FAILED");
+            System.err.println(" Connection FAILED");
             System.err.println("   SQL State : " + e.getSQLState());
             System.err.println("   Error Code: " + e.getErrorCode());
             System.err.println("   Message   : " + e.getMessage());
@@ -236,9 +236,9 @@ public class DBTest {
             try {
                 con.close();
                 System.out.println();
-                System.out.println("✅ Connection closed cleanly.");
+                System.out.println(" Connection closed cleanly.");
             } catch (SQLException e) {
-                System.err.println("⚠️  Error closing connection: " + e.getMessage());
+                System.err.println(" Error closing connection: " + e.getMessage());
             }
         }
     }

@@ -1,0 +1,66 @@
+Running HRMS tests on BrowserStack...
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------------------< org.example:HRMS >--------------------------
+[INFO] Building HRMS 1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.2.0:clean (default-clean) @ HRMS ---
+[INFO] Deleting C:\Users\Heli\Suraj\AndroidTesting-master\AndroidTesting-master\target
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ HRMS ---
+[INFO] skip non existing resourceDirectory C:\Users\Heli\Suraj\AndroidTesting-master\AndroidTesting-master\src\main\resources
+[INFO] 
+[INFO] --- compiler:3.11.0:compile (default-compile) @ HRMS ---
+[INFO] Changes detected - recompiling the module! :source
+[INFO] Compiling 1 source file with javac [debug target 11] to target\classes
+[WARNING] system modules path not set in conjunction with -source 11
+[INFO] Annotation processing is enabled because one or more processors were found
+  on the class path. A future release of javac may disable annotation processing
+  unless at least one processor is specified by name (-processor), or a search
+  path is specified (--processor-path, --processor-module-path), or annotation
+  processing is enabled explicitly (-proc:only, -proc:full).
+  Use -Xlint:-options to suppress this message.
+  Use -proc:none to disable annotation processing.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ HRMS ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.11.0:testCompile (default-testCompile) @ HRMS ---
+[INFO] Changes detected - recompiling the module! :dependency
+[INFO] Compiling 70 source files with javac [debug target 11] to target\test-classes
+[WARNING] system modules path not set in conjunction with -source 11
+[INFO] Annotation processing is enabled because one or more processors were found
+  on the class path. A future release of javac may disable annotation processing
+  unless at least one processor is specified by name (-processor), or a search
+  path is specified (--processor-path, --processor-module-path), or annotation
+  processing is enabled explicitly (-proc:only, -proc:full).
+  Use -Xlint:-options to suppress this message.
+  Use -proc:none to disable annotation processing.
+[WARNING] /C:/Users/Heli/Suraj/AndroidTesting-master/AndroidTesting-master/src/test/java/pages/DashboardPage.java:[181,17] deprecated item is not annotated with @Deprecated
+[INFO] /C:/Users/Heli/Suraj/AndroidTesting-master/AndroidTesting-master/src/test/java/Base/BaseTest.java: Some input files use or override a deprecated API.
+[INFO] /C:/Users/Heli/Suraj/AndroidTesting-master/AndroidTesting-master/src/test/java/Base/BaseTest.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ HRMS ---
+[INFO] Using auto detected provider org.apache.maven.surefire.testng.TestNGProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running TestSuite
+? Driver initialised ? http://127.0.0.1:4723/
+? ExtentReport initialised ? test-output/ExtentReport/HRMS_Report_2026-09-02_19-29-32.html
+Next screen detected ? navigating...
+? Screenshot attached to Allure for: verifyLogin
+? ExtentReport flushed.
+2026-09-02T13:59:41.047924500Z main ERROR Log4j2 could not find a logging implementation. Please add log4j-core to the classpath. Using SimpleLogger to log to the console...
+Next screen detected ? navigating...
+? Screenshot attached to Allure for: initiateLogin
+??  clickMenu failed: Expected condition failed: waiting for element to be clickable, but the element was not found: org.openqa.selenium.NoSuchElementException: An element could not be located on the page using the given search parameters..
+(tried for 20 seconds with 500 milliseconds interval)
+Build info: version: '4.48.0', revision: '27f5213 27f5213055e28398a5105b7892b7a3bb2012a6ef'
+System info: os.name: 'Windows 11', os.arch: 'amd64', os.version: '10.0', java.version: '21.0.9'
+Driver info: io.appium.java_client.android.AndroidDriver
+Capabilities {appium:adbExecTimeout: 30000, appium:appActivity: com.orange.payroll.Activity..., appium:appPackage: com.orange.payroll, appium:autoGrantPermissions: true, appium:automationName: UiAutomator2, appium:databaseEnabled: false, appium:desired: {adbExecTimeout: 30000, appActivity: com.orange.payroll.Activity..., appPackage: com.orange.payroll, autoGrantPermissions: true, automationName: UiAutomator2, deviceName: JFJVZ5P7O7ORCQIR, fullReset: false, ignoreHiddenApiPolicyError: true, newCommandTimeout: 300, noReset: true, platformName: ANDROID, uiautomator2ServerInstallTimeout: 60000, uiautomator2ServerLaunchTimeout: 60000}, appium:deviceApiLevel: 36, appium:deviceManufacturer: OPPO, appium:deviceModel: CPH2889, appium:deviceName: JFJVZ5P7O7ORCQIR, appium:deviceScreenDensity: 320, appium:deviceScreenSize: 720x1570, appium:deviceUDID: JFJVZ5P7O7ORCQIR, appium:fullReset: false, appium:ignoreHiddenApiPolicyError: true, appium:javascriptEnabled: true, appium:locationContextEnabled: false, appium:networkConnectionEnabled: true, appium:newCommandTimeout: 300, appium:noReset: true, appium:pixelRatio: 2, appium:platformVersion: 16, appium:statBarHeight: 64, appium:takesScreenshot: true, appium:uiautomator2ServerInstallTimeout: 60000, appium:uiautomator2ServerLaunchTimeout: 60000, appium:viewportRect: {height: 1506, left: 0, top: 64, width: 720}, appium:warnings: {}, appium:webStorageEnabled: false, platformName: ANDROID}
+Session ID: 26d71b2c-fb6d-4a66-9ca9-603c6ba867c2

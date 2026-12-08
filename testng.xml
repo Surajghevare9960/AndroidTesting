@@ -39,18 +39,26 @@
     </test>
 
     <!-- ================================================================
-         GROUP 3 : Attendance & Clocking
+         GROUP 3 : My Profile
     ================================================================ -->
-    <test name="Attendance_Clocking_Tests">
+    <test name="MyProfile_Tests">
         <classes>
-            <class name="tests.AttendanceTest"/>
-            <class name="tests.ClockingTest"/>
-            <class name="tests.MyTeamAttendanceTest"/>
+            <class name="tests.MyProfileTest"/>
+            <class name="tests.MyProfileValidationTest"/>
         </classes>
     </test>
 
     <!-- ================================================================
-         GROUP 4 : Leave
+         GROUP 4 : Attendance & Clocking
+    ================================================================ -->
+    <test name="Clockintest">
+        <classes>
+            <class name="tests.ClockingTest"/>
+        </classes>
+    </test>
+
+    <!-- ================================================================
+         GROUP 5 : Leave
     ================================================================ -->
     <test name="Leave_Tests">
         <classes>
@@ -59,7 +67,7 @@
     </test>
 
     <!-- ================================================================
-         GROUP 5 : Approvals
+         GROUP 6 : Approvals
     ================================================================ -->
     <test name="Approvals_Tests">
         <classes>
@@ -68,7 +76,16 @@
     </test>
 
     <!-- ================================================================
-         GROUP 6 : Travel & Claim
+         GROUP 6b : Change Request
+    ================================================================ -->
+    <test name="Change_Request_Tests">
+        <classes>
+            <class name="tests.ChangeRequestTest"/>
+        </classes>
+    </test>
+
+    <!-- ================================================================
+         GROUP 7 : Travel & Claim
     ================================================================ -->
     <test name="Travel_Claim_Tests">
         <classes>
@@ -78,7 +95,7 @@
     </test>
 
     <!-- ================================================================
-         GROUP 7 : Salary
+         GROUP 8 : Salary
     ================================================================ -->
     <test name="Salary_Tests">
         <classes>
@@ -87,7 +104,7 @@
     </test>
 
     <!-- ================================================================
-         GROUP 8 : HR Modules
+         GROUP 9 : HR Modules
     ================================================================ -->
     <test name="HR_Module_Tests">
         <classes>
@@ -101,7 +118,7 @@
     </test>
 
     <!-- ================================================================
-         GROUP 9 : Settings
+         GROUP 10 : Settings
     ================================================================ -->
     <test name="Settings_Tests">
         <classes>
@@ -109,8 +126,21 @@
         </classes>
     </test>
 
+    <test name="Verify Card Counts">
+        <parameter name="cardId" value="card_leave_id" />
+        <parameter name="approvalName" value="Leave Approval" />
+        <parameter name="countId" value="count_leave_id" />
+        <classes>
+            <class name="tests.ApprovalsTest">
+                <methods>
+                    <include name="verifyRecordCountAndActualCount"/>
+                </methods>
+            </class>
+        </classes>
+    </test>
+
     <!-- ================================================================
-         GROUP 10 : DB Validation
+         GROUP 11 : DB Validation
          Uncomment when DB is available and credentials are set in config.properties
     ================================================================ -->
     <!--

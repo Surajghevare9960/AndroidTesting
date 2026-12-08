@@ -23,31 +23,46 @@ public class BaseTest {
 
     public static AndroidDriver driver;
     public static WebDriverWait wait;
+    private static boolean sessionStarted = false;
 
     // -----------------------------------------------------------------------
-    // Suite setup
+    // Suite setup – runs once across all <test> groups via static guard
     // -----------------------------------------------------------------------
-    @BeforeSuite
-    public void setup() throws Exception {
+    @BeforeSuite(alwaysRun = true)
+    public synchronized void setup() throws Exception {
+        if (sessionStarted && driver != null) {
+            System.out.println("✅ Reusing existing session.");
+            return;
+        }
 
         DesiredCapabilities caps = new DesiredCapabilities();
-        caps.setCapability("platformName",              "Android");
-        caps.setCapability("appium:deviceName",         utils.ConfigReader.get("deviceName"));
-        caps.setCapability("appium:automationName",     "UiAutomator2");
-        caps.setCapability("appium:appPackage",         utils.ConfigReader.get("appPackage"));
-        caps.setCapability("appium:appActivity",        utils.ConfigReader.get("appActivity"));
-        caps.setCapability("appium:noReset",            true);
-        caps.setCapability("appium:fullReset",          false);
-        caps.setCapability("appium:autoGrantPermissions", true);
-        caps.setCapability("appium:newCommandTimeout",  300);
-        caps.setCapability("appium:adbExecTimeout",     30000);
-        caps.setCapability("appium:ignoreHiddenApiPolicyError", true);
-        caps.setCapability("appium:uiautomator2ServerLaunchTimeout", 60000);
-        caps.setCapability("appium:uiautomator2ServerInstallTimeout", 60000);
+        caps.setCapability("platformName",          "Android");
+        caps.setCapability("appium:automationName", "UiAutomator2");
+        caps.setCapability("appium:deviceName",     "JFJVZ5P7O7ORCQIR");
+        caps.setCapability("appium:udid",           "JFJVZ5P7O7ORCQIR");
+        caps.setCapability("appium:appPackage",     "com.orange.payroll");
+       caps.setCapability("appium:appActivity",    "com.orange.payroll.Activity.SplashActivity");
+        caps.setCapability("appium:noReset",        true);
+
+        //DesiredCapabilities caps = new DesiredCapabilities();
+
+        //caps.setCapability("platformName", "Android");
+       // caps.setCapability("appium:automationName", "UiAutomator2");
+
+       // caps.setCapability("appium:deviceName", "Android Emulator");
+       // caps.setCapability("appium:udid", "emulator-5554");
+
+       // caps.setCapability("appium:appPackage", "com.orange.payroll");
+        //caps.setCapability("appium:appActivity", "com.orange.payroll.Activity.SplashActivity");
+
+       // caps.setCapability("appium:noReset", true);
+
+
 
         String appiumUrl = utils.ConfigReader.get("appiumUrl");
         driver = new AndroidDriver(new URL(appiumUrl), caps);
         wait   = new WebDriverWait(driver, Duration.ofSeconds(30));
+        sessionStarted = true;
 
         System.out.println("✅ Driver initialised → " + appiumUrl);
     }
@@ -77,13 +92,22 @@ public class BaseTest {
     }
 
     // -----------------------------------------------------------------------
-    // Suite teardown
+    // Suite teardown  –  sign out first, then close driver
     // -----------------------------------------------------------------------
     @AfterSuite
     public void tearDown() {
         if (driver != null) {
-            driver.quit();
-            System.out.println("✅ Driver closed.");
+            try {
+                // Sign out via Menu_drawer → confirms the popup automatically
+                Reusable_methods.Menu_drawer menuDrawer =
+                        new Reusable_methods.Menu_drawer(driver);
+                menuDrawer.signOutAndConfirm();
+            } catch (Exception e) {
+                System.err.println("⚠️  Sign-out during tearDown failed: " + e.getMessage());
+            } finally {
+                driver.quit();
+                System.out.println("✅ Driver closed.");
+            }
         }
     }
 }

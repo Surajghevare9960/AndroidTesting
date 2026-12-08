@@ -44,6 +44,13 @@ public class LoginPage {
     @FindBy(id = "com.orange.payroll:id/btn_connect")
     WebElement connectBtn;
 
+    @FindBy(id = "com.orange.payroll:id/btnYes")
+    WebElement SuccessValidation;
+
+    @FindBy(className = "android.widget.ImageButton")
+    WebElement Menu;
+
+
     // =============================
     // LOGIN FLOW
     // =============================
@@ -87,7 +94,7 @@ public class LoginPage {
 
             wait.until(ExpectedConditions.elementToBeClickable(connectBtn)).click();
 
-            wait.until(ExpectedConditions.elementToBeClickable(okbutton)).click();
+            wait.until(ExpectedConditions.elementToBeClickable(SuccessValidation)).click();
         }
 
         // Login

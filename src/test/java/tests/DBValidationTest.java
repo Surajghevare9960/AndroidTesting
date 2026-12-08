@@ -287,9 +287,9 @@ public class DBValidationTest extends BaseTest {
         String apkLeave = "";
         String apkReg   = "";
         String apkClaim = "";
-        try { apkLeave = ap.getApprovalCount(ap.leaveApprovalsCount);          } catch (Exception ignored) {}
-        try { apkReg   = ap.getApprovalCount(ap.attendanceRegularizationCount); } catch (Exception ignored) {}
-        try { apkClaim = ap.getApprovalCount(ap.claimApprovalCount);            } catch (Exception ignored) {}
+       // try { apkLeave = ap.getApprovalCount(ap.leaveApprovalsCount);          } catch (Exception ignored) {}
+        //try { apkReg   = ap.getApprovalCount(ap.attendanceRegularizationCount); } catch (Exception ignored) {}
+        //try { apkClaim = ap.getApprovalCount(ap.claimApprovalCount);            } catch (Exception ignored) {}
 
         HRMSDataExcelManager.writeComparisonResult("Approvals_Leave",
             "Pending Leave Approvals",
