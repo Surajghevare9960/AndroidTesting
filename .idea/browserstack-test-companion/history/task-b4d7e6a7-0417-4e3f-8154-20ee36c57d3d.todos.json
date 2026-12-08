@@ -1,0 +1,17 @@
+{
+    "todos": [
+        {
+            "id": "a251153b-a795-4055-a1ab-6cc179aa185e",
+            "content": "Run MyProfileTest and MyProfileValidationTest on real device via local Appium",
+            "status": 1,
+            "phase": "mobile-test-fixer"
+        },
+        {
+            "id": "d3bd3112-95fe-4473-a464-539b433b9652",
+            "content": "Analyze results and report pass/fail",
+            "status": 0,
+            "phase": "mobile-test-fixer"
+        }
+    ],
+    "phase": "mobile-test-fixer"
+}

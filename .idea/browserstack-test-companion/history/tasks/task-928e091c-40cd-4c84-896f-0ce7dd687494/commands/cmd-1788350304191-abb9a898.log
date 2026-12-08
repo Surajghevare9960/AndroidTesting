@@ -1,0 +1,2 @@
+# 2026-09-02T11:58:24.198977Z  $ cd AndroidTesting-master && mvn test -Dsurefire.suiteXmlFiles=myprofile_suite.xml -Dtest=tests.MyProfileValidationTest -pl . 2>&1 | findstr /i "ERROR FAIL PASS Tests run Exception BUILD"
+# exit=255 at 2026-09-02T11:58:24.391972500Z

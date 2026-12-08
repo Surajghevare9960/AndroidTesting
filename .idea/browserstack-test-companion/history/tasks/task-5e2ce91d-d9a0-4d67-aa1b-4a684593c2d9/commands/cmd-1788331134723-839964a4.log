@@ -1,0 +1,21 @@
+# 2026-09-02T06:38:54.751262200Z  $ dir AndroidTesting-master\src\test\java\tests\ /b
+ApprovalsTest.java
+AttendanceTest.java
+BirthdayAnniversaryTest.java
+ClaimTest.java
+ClockingTest.java
+DashboardTest.java
+DBTest.java
+DBValidationTest.java
+ExitApplicationTest.java
+HolidayTest.java
+LeaveTest.java
+LoginTest.java
+MyTeamAttendanceTest.java
+PolicyDocumentsTest.java
+SalaryTest.java
+SettingsTest.java
+SurveyTest.java
+TicketApplicationTest.java
+TravelTest.java
+# exit=0 at 2026-09-02T06:38:54.920246100Z

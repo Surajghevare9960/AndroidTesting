@@ -1,0 +1,4 @@
+# 2026-09-02T09:38:30.621013300Z  $ cd AndroidTesting-master && mvn test -Dsurefire.suiteXmlFiles=testng.xml 2>&1 > test_run_out.txt
+'mvn' is not recognized as an internal or external command,
+operable program or batch file.
+# exit=1 at 2026-09-02T09:38:30.745008400Z

@@ -1,0 +1,23 @@
+# 2026-09-02T09:38:37.805814700Z  $ where java 2>nul & dir "C:\Program Files\Java" 2>nul & dir "C:\Program Files\Eclipse Adoptium" 2>nul & dir "C:\Program Files\Microsoft" /b 2>nul | findstr /i "jdk\|java"
+C:\Program Files\Common Files\Oracle\Java\javapath\java.exe
+C:\Program Files (x86)\Common Files\Oracle\Java\javapath\java.exe
+ Volume in drive C has no label.
+ Volume Serial Number is AB4E-6640
+
+ Directory of C:\Program Files\Java
+
+23/02/26  06:48 PM    <DIR>          .
+02/09/26  11:53 AM    <DIR>          ..
+02/01/26  06:50 PM    <DIR>          jdk-17
+03/01/26  03:53 PM    <DIR>          jdk-18.0.1
+03/01/26  03:47 PM    <DIR>          jdk-18.0.2.1
+03/01/26  04:15 PM    <DIR>          jdk-21
+05/10/23  07:19 PM    <DIR>          jdk-21.0.1
+               0 File(s)              0 bytes
+               7 Dir(s)  44,463,775,744 bytes free
+ Volume in drive C has no label.
+ Volume Serial Number is AB4E-6640
+
+ Directory of C:\Program Files
+
+# exit=1 at 2026-09-02T09:38:38.093780900Z

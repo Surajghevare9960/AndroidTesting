@@ -1,0 +1,34 @@
+# 2026-09-04T10:24:35.317286300Z  $ cd AndroidTesting-master && python -c "
+f = open('src/test/java/tests/ChangeRequestTest.java', 'r', encoding='utf-8')
+content = f.read()
+f.close()
+
+# The stale block starts at this exact string
+stale = '''        ExtentReportListener.logPass(\"Date range filter verified \u2013 From: \" + fromVal + \" | To: \" + toVal);
+        sa.assertAll();
+    }
+        String fromVal = crPage.getFromDateValue();'''
+
+# Replace with just the clean ending
+clean_end = '''        ExtentReportListener.logPass(\"Date range filter verified \u2013 From: \" + fromVal + \" | To: \" + toVal);
+        sa.assertAll();
+    }
+}'''
+
+if stale in content:
+    result = content.replace(stale, clean_end, 1)
+    open('src/test/java/tests/ChangeRequestTest.java', 'w', encoding='utf-8').write(result)
+    print('FIXED')
+else:
+    # Try byte-level inspection
+    idx = content.find('sa.assertAll();\n    }\n        String fromVal')
+    print('alt idx=' + str(idx))
+    if idx != -1:
+        cut = content.find('sa.assertAll();\n    }\n        String fromVal')
+        keep = content[:cut] + 'sa.assertAll();\n    }\n}'
+        open('src/test/java/tests/ChangeRequestTest.java', 'w', encoding='utf-8').write(keep)
+        print('FIXED via alt')
+    else:
+        print('NOT FOUND')
+"
+# exit=0 at 2026-09-04T10:24:35.749507500Z

@@ -1,0 +1,4 @@
+# 2026-09-02T13:15:02.296091400Z  $ cd AndroidTesting-master && mvnw.cmd compile 2>&1
+The JAVA_HOME environment variable is not defined correctly, 
+this environment variable is needed to run this program. 
+# exit=1 at 2026-09-02T13:15:03.653861Z

@@ -1,0 +1,11 @@
+# 2026-09-02T06:41:53.119020300Z  $ dir "C:\Program Files\Java\jdk-21\bin\java.exe" 2>nul && echo EXISTS || echo MISSING
+ Volume in drive C has no label.
+ Volume Serial Number is AB4E-6640
+
+ Directory of C:\Program Files\Java\jdk-21\bin
+
+03/01/26  04:15 PM            54,440 java.exe
+               1 File(s)         54,440 bytes
+               0 Dir(s)  44,716,429,312 bytes free
+EXISTS 
+# exit=0 at 2026-09-02T06:41:53.216018100Z

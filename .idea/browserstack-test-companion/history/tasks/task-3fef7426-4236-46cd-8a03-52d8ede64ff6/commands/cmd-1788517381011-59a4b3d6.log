@@ -1,0 +1,22 @@
+# 2026-09-04T10:23:01.013908300Z  $ cd AndroidTesting-master && python -c "
+import re
+f = open('src/test/java/tests/ChangeRequestTest.java', 'r', encoding='utf-8')
+content = f.read()
+f.close()
+
+# Remove everything from the stale orphaned block onward and replace with just '}'
+# The stale block starts with a newline then '        String fromVal = crPage.getFromDateValue();'
+# right after the closing brace of verifyDateRangeFilter
+stale_start = '\n        String fromVal = crPage.getFromDateValue();\n        sa.assertTrue(fromTapped'
+idx = content.find(stale_start)
+if idx == -1:
+    print('STALE BLOCK NOT FOUND - checking content length: ' + str(len(content)))
+else:
+    # Keep everything up to idx, then close the class
+    clean = content[:idx] + '\n}'
+    f2 = open('src/test/java/tests/ChangeRequestTest.java', 'w', encoding='utf-8')
+    f2.write(clean)
+    f2.close()
+    print('FIXED: removed stale block, final length=' + str(len(clean)))
+"
+# exit=0 at 2026-09-04T10:23:01.836896600Z

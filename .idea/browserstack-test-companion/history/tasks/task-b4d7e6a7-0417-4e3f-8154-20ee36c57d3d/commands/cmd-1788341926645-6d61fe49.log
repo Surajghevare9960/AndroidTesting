@@ -1,0 +1,6 @@
+# 2026-09-02T09:38:46.647551700Z  $ dir "C:\Program Files\Java\jdk-17" /b 2>nul | findstr /i "bin\|release" & echo --- & "C:\Program Files\Java\jdk-17\bin\java.exe" -version 2>&1
+--- 
+java version "17.0.12" 2024-07-16 LTS
+Java(TM) SE Runtime Environment (build 17.0.12+8-LTS-286)
+Java HotSpot(TM) 64-Bit Server VM (build 17.0.12+8-LTS-286, mixed mode, sharing)
+# exit=0 at 2026-09-02T09:38:47.249101400Z

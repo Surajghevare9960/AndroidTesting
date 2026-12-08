@@ -1,0 +1,3 @@
+# 2026-09-02T12:23:14.874398900Z  $ type chk.txt
+lines=510 opens=82 closes=82 methods=['initPages', 'initiateLogin', 'navigateToMyProfileFromDashboard', 'navigateToMyProfileFromMenu', 'captureAllProfileFields', 'verifyProfilePhoto', 'verifyEmployeeName', 'verifyDesignation', 'verifyDepartment', 'verifyEmployeeCode', 'verifyEmailFormat', 'verifyMobileFormat', 'verifyDOBFormat', 'verifyDOJFormat', 'verifyAllProfileFieldsPresent', 'verifyChangePasswordButtonAndDialog', 'verifyChangePasswordEmptyFieldsValidation', 'verifyChangePasswordMismatchValidation', 'verifyBackNavigation', 'verifyProfilePageStability']
+# exit=0 at 2026-09-02T12:23:15.007279200Z

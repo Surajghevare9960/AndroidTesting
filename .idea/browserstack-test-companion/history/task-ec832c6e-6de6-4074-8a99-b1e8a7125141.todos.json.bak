@@ -1,0 +1,29 @@
+{
+    "todos": [
+        {
+            "id": "ab03dd48-9ae8-4c46-aa12-3be60d8310bc",
+            "content": "Inspect existing framework (BaseTest, DriverFactory, pages, tests, utilities)",
+            "status": 2,
+            "phase": "mobile-test-automation"
+        },
+        {
+            "id": "98497073-b0ab-45bd-bf53-377e5676911e",
+            "content": "Create LeavePage.java following existing POM pattern",
+            "status": 2,
+            "phase": "mobile-test-automation"
+        },
+        {
+            "id": "7fa186d2-16f8-4937-8bdd-c64fd4ca49dd",
+            "content": "Verify Leave module selectors + explore Approvals module on live device",
+            "status": 2,
+            "phase": "mobile-test-automation"
+        },
+        {
+            "id": "c1a9e244-c0f3-4dc5-95d8-e3c12fbe8d9f",
+            "content": "Create ApprovalsPage.java and ApprovalsTest.java",
+            "status": 2,
+            "phase": "mobile-test-automation"
+        }
+    ],
+    "phase": ""
+}

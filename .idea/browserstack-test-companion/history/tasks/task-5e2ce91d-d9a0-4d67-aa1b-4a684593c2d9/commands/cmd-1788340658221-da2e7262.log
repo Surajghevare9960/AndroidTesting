@@ -1,0 +1,2 @@
+# 2026-09-02T09:17:38.223663100Z  $ powershell -Command "$env:JAVA_HOME='C:\Program Files\Java\jdk-21'; Set-Location 'AndroidTesting-master'; .\mvnw.cmd compile test-compile -q 2>&1"
+# exit=0 at 2026-09-02T09:18:13.501888900Z

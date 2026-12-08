@@ -1,0 +1,2 @@
+# 2026-09-02T12:22:47.207358Z  $ cd "C:\Users\Heli\Suraj\AndroidTesting-master\AndroidTesting-master" && mvnw.cmd test-compile > compile_out.txt 2>&1
+# exit=1 at 2026-09-02T12:22:48.093835Z

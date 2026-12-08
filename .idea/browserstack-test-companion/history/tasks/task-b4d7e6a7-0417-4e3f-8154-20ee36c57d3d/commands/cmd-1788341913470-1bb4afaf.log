@@ -1,0 +1,4 @@
+# 2026-09-02T09:38:33.472876600Z  $ cd AndroidTesting-master && mvnw.cmd test -Dsurefire.suiteXmlFiles=testng.xml 2>&1 > test_run_out.txt
+The JAVA_HOME environment variable is not defined correctly, 
+this environment variable is needed to run this program. 
+# exit=1 at 2026-09-02T09:38:34.246832900Z

@@ -1,0 +1,4 @@
+# 2026-09-07T10:34:05.607369200Z  $ cd "C:\Users\Heli\Suraj\AndroidTesting-master\AndroidTesting-master" && mvn compile -q 2>&1 > compile_out.txt & type compile_out.txt
+'mvn' is not recognized as an internal or external command,
+operable program or batch file.
+# exit=0 at 2026-09-07T10:34:05.709363900Z

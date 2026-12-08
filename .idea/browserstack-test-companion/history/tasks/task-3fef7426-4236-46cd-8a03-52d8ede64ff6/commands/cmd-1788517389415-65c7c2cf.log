@@ -1,0 +1,19 @@
+# 2026-09-04T10:23:09.417442500Z  $ cd AndroidTesting-master && python -c "
+f = open('src/test/java/tests/ChangeRequestTest.java', 'r', encoding='utf-8')
+content = f.read()
+f.close()
+
+# The stale block starts right after the first closing of verifyDateRangeFilter
+# Cut point: right after the first 'sa.assertAll();\n    }\n'
+cut_marker = '        sa.assertAll();\n    }\n'
+idx = content.find(cut_marker)
+if idx == -1:
+    print('NOT FOUND')
+else:
+    clean = content[:idx + len(cut_marker)] + '}'
+    f2 = open('src/test/java/tests/ChangeRequestTest.java', 'w', encoding='utf-8')
+    f2.write(clean)
+    f2.close()
+    print('OK lines=' + str(clean.count(chr(10))))
+"
+# exit=0 at 2026-09-04T10:23:10.168431600Z

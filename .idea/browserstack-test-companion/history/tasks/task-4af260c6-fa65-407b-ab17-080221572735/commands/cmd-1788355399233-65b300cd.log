@@ -1,0 +1,17 @@
+# 2026-09-02T13:23:19.235155600Z  $ findstr /n "SessionNotCreated\|SessionNotStarted\|ERROR\|Tests run\|Could not start\|Reusing existing" AndroidTesting-master\test_bs_out.txt 2>&1
+13:[INFO] skip non existing resourceDirectory C:\Users\Heli\Suraj\AndroidTesting-master\AndroidTesting-master\src\main\resources
+18:[WARNING] system modules path not set in conjunction with -source 11
+19:[INFO] Annotation processing is enabled because one or more processors were found
+20:  on the class path. A future release of javac may disable annotation processing
+22:  path is specified (--processor-path, --processor-module-path), or annotation
+25:  Use -proc:none to disable annotation processing.
+33:[WARNING] system modules path not set in conjunction with -source 11
+34:[INFO] Annotation processing is enabled because one or more processors were found
+35:  on the class path. A future release of javac may disable annotation processing
+37:  path is specified (--processor-path, --processor-module-path), or annotation
+40:  Use -proc:none to disable annotation processing.
+41:[WARNING] /C:/Users/Heli/Suraj/AndroidTesting-master/AndroidTesting-master/src/test/java/pages/DashboardPage.java:[181,17] deprecated item is not annotated with @Deprecated
+52:[main] ERROR io.qameta.allure.AllureLifecycle - Could not update test container: container with uuid 53b00d76-5a24-4c3e-b7f0-d9a5ad1d36b0 not found
+68:Could not start a new session. Possible causes are invalid address of the remote server or browser start-up failure. 
+131:[ERROR]   SettingsTest>BaseTest.setup:62 � SessionNotCreated Could not start a new session. Possible causes are invalid address of the remote server or browser start-up failure. 
+# exit=0 at 2026-09-02T13:23:19.358011900Z

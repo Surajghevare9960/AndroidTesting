@@ -1,0 +1,11 @@
+{
+    "todos": [
+        {
+            "id": "d8451bcc-1ca1-46df-8be8-74dcbc0f2ffb",
+            "content": "Write comprehensive ClockingTest.java with all 9 test cases + Allure annotations",
+            "status": 2,
+            "phase": "mobile-test-automation"
+        }
+    ],
+    "phase": ""
+}

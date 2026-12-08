@@ -1,0 +1,16 @@
+# 2026-09-02T12:23:04.669476Z  $ python -c "
+import re
+src = open(r'C:\Users\Heli\Suraj\AndroidTesting-master\AndroidTesting-master\src\test\java\tests\MyProfileTest.java', encoding='utf-8').read()
+# Count braces
+opens = src.count('{')
+closes = src.count('}')
+print('Lines:', src.count('\n'))
+print('Open braces:', opens, '  Close braces:', closes, '  Balanced:', opens==closes)
+# List all @Test methods
+tests = re.findall(r'public void (\w+)\(', src)
+print('Methods (' + str(len(tests)) + '):', tests)
+# Check key imports present
+for imp in ['io.qameta.allure', 'WebDriverWait', 'ArrayList', 'DashboardPage']:
+    print('Import', imp + ':', imp in src)
+"
+# exit=0 at 2026-09-02T12:23:05.479738300Z

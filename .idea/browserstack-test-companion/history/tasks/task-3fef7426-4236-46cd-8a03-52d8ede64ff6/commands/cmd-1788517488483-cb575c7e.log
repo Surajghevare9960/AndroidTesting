@@ -1,0 +1,22 @@
+# 2026-09-04T10:24:48.485719800Z  $ cd AndroidTesting-master && python -c "
+lines = open('src/test/java/tests/ChangeRequestTest.java', 'r', encoding='utf-8').readlines()
+# Find the line with the stale orphaned code: '        String fromVal = crPage.getFromDateValue();'
+# that appears AFTER the closing brace of verifyDateRangeFilter (i.e. not inside a method)
+# We look for it appearing after the last @Test method's sa.assertAll()
+stale_line = '        String fromVal = crPage.getFromDateValue();\n'
+cut = -1
+for i in range(len(lines)-1, -1, -1):
+    if lines[i] == stale_line:
+        # Check the line before it - should be '    }\n' (method close)
+        if i > 0 and lines[i-1].rstrip() in ('    }', '}'):
+            cut = i - 1  # keep up to and including the method close brace
+            break
+if cut == -1:
+    print('NOT FOUND')
+else:
+    # Find the class closing brace after cut
+    clean = lines[:cut+1] + ['}\n']
+    open('src/test/java/tests/ChangeRequestTest.java', 'w', encoding='utf-8').writelines(clean)
+    print('FIXED: ' + str(len(clean)) + ' lines')
+"
+# exit=0 at 2026-09-04T10:24:48.939078700Z

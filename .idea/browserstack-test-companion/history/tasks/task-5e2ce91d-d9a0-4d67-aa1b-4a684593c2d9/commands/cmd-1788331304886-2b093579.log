@@ -1,0 +1,5 @@
+# 2026-09-02T06:41:44.903892400Z  $ reg query "HKLM\SOFTWARE\JavaSoft\JDK" /s 2>nul | findstr /i "JavaHome"
+    JavaHome    REG_SZ    C:\Program Files\Java\jdk-17
+    JavaHome    REG_SZ    C:\Program Files\Java\jdk-18.0.1
+    JavaHome    REG_SZ    C:\Program Files\Java\jdk-21
+# exit=0 at 2026-09-02T06:41:45.610877100Z

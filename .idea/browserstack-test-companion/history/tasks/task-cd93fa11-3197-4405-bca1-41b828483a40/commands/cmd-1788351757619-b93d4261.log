@@ -1,0 +1,2 @@
+# 2026-09-02T12:22:37.642563100Z  $ cd "C:\Users\Heli\Suraj\AndroidTesting-master\AndroidTesting-master" && mvnw.cmd test-compile -pl . 2>&1 | findstr /i "error warn BUILD MyProfileTest"
+# exit=1 at 2026-09-02T12:22:39.079644100Z

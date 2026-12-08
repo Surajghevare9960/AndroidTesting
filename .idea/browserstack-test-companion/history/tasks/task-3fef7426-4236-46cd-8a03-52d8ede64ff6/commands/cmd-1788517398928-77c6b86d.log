@@ -1,0 +1,23 @@
+# 2026-09-04T10:23:18.935813500Z  $ cd AndroidTesting-master && python -c "
+content = open('src/test/java/tests/ChangeRequestTest.java', 'r', encoding='utf-8').read()
+
+# The stale block starts at this exact string (after the closing brace of verifyDateRangeFilter)
+stale = '''        sa.assertAll();
+    }
+        String fromVal = crPage.getFromDateValue();'''
+
+idx = content.find(stale)
+if idx == -1:
+    print('NOT FOUND, trying alternate...')
+    # Try finding the duplicate variable declaration outside a method
+    stale2 = '    }\n        String fromVal = crPage.getFromDateValue();'
+    idx2 = content.find(stale2)
+    print('alt idx=' + str(idx2))
+else:
+    # Keep up to and including 'sa.assertAll();\n    }\n' then close class
+    keep_end = content.find('        sa.assertAll();\n    }\n') + len('        sa.assertAll();\n    }\n')
+    clean = content[:keep_end] + '}'
+    open('src/test/java/tests/ChangeRequestTest.java', 'w', encoding='utf-8').write(clean)
+    print('FIXED lines=' + str(clean.count(chr(10))))
+"
+# exit=0 at 2026-09-04T10:23:19.509465700Z

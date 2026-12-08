@@ -1,0 +1,5 @@
+# 2026-09-02T09:38:47.544088200Z  $ type AndroidTesting-master\.mvn\wrapper\maven-wrapper.properties 2>nul
+wrapperVersion=3.3.4
+distributionType=only-script
+distributionUrl=https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.9.9/apache-maven-3.9.9-bin.zip
+# exit=0 at 2026-09-02T09:38:47.640086300Z

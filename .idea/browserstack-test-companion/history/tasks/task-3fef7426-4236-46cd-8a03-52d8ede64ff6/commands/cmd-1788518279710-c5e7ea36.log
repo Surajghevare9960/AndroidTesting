@@ -1,0 +1,241 @@
+# 2026-09-04T10:37:59.746973900Z  $ cd AndroidTesting-master && python -c "
+import os
+
+clean = '''package tests;
+
+import Base.BaseTest;
+import Reusable_methods.Menu_drawer;
+import listeners.ExtentReportListener;
+import org.testng.Assert;
+import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.Test;
+import org.testng.asserts.SoftAssert;
+import pages.ChangeRequestPage;
+import pages.LoginPage;
+import utils.ConfigReader;
+import utils.ExcelUtils;
+import utils.WaitUtils;
+
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * ChangeRequestTest - Comprehensive functional test suite for the HRMS Change Request module.
+ *
+ * DOM-confirmed resource-ids (live device inspection):
+ *   Pending radio  : com.orange.payroll:id/rbtnPending_cr
+ *   Approve radio  : com.orange.payroll:id/rbtnApprove_cr
+ *   Reject radio   : com.orange.payroll:id/rbtnReject_cr
+ *   From-date      : com.orange.payroll:id/textviewFromDate
+ *   To-date        : com.orange.payroll:id/textviewToDate
+ *   Apply button   : com.orange.payroll:id/buttonChange
+ *   Add FAB        : com.orange.payroll:id/addTicketImgView
+ *   No-data label  : com.orange.payroll:id/txtNoData
+ */
+public class ChangeRequestTest extends BaseTest {
+
+    LoginPage         loginPage;
+    ChangeRequestPage crPage;
+    Menu_drawer       menuDrawer;
+    ExcelUtils        excel;
+
+    private static final String SHEET = \"Change_Request\";
+    private static final DateTimeFormatter TS_FMT =
+            DateTimeFormatter.ofPattern(\"yyyy-MM-dd HH:mm:ss\");
+
+    private String timestamp() { return LocalDateTime.now().format(TS_FMT); }
+
+    private void goToChangeRequest() {
+        menuDrawer.goToChangeRequest();
+        WaitUtils.sleep(2000);
+    }
+
+    private void logResult(String testName, boolean pass, String desc, String actual) {
+        String status = pass ? \"PASS\" : \"FAIL\";
+        if (pass) ExtentReportListener.logPass(desc);
+        else      ExtentReportListener.logFail(desc);
+        excel.appendTestResult(SHEET, testName, status, desc, actual, \"\");
+        excel.save();
+    }
+
+    @BeforeMethod
+    public void initPages() {
+        loginPage  = new LoginPage(driver);
+        crPage     = new ChangeRequestPage(driver);
+        menuDrawer = new Menu_drawer(driver);
+        excel      = new ExcelUtils(ConfigReader.get(\"excel.output.path\"));
+    }
+
+    @Test(priority = 1, description = \"Login before Change Request module tests\")
+    public void initiateLogin() throws InterruptedException {
+        loginPage.login(ConfigReader.get(\"serverName\"), ConfigReader.get(\"username\"), ConfigReader.get(\"password\"));
+        ExtentReportListener.logPass(\"Login completed successfully\");
+        excel.appendTestResult(SHEET, \"initiateLogin\", \"PASS\", \"Login successful\", \"OK\", \"\");
+        excel.save();
+    }
+
+    @Test(priority = 2, description = \"Navigate to Change Request module and verify page loads\")
+    public void verifyChangeRequestNavigation() {
+        goToChangeRequest();
+        boolean displayed = crPage.isPageVisible();
+        logResult(\"verifyChangeRequestNavigation\", displayed, \"Change Request page title visible\", String.valueOf(displayed));
+        Assert.assertTrue(displayed, \"Change Request page did not load\");
+        List<String[]> log = new ArrayList<>();
+        log.add(new String[]{timestamp(), \"verifyChangeRequestNavigation\", displayed ? \"PASS\" : \"FAIL\", \"page loaded\"});
+        excel.writeSheet(\"Execution_Log\", new String[]{\"Timestamp\", \"TestName\", \"Status\", \"Notes\"}, log);
+        excel.save();
+    }
+
+    @Test(priority = 3, description = \"Verify Pending radio button is clickable\")
+    public void verifyPendingRadioButton() {
+        goToChangeRequest();
+        Assert.assertTrue(crPage.isPageVisible(), \"Change Request page not loaded\");
+        boolean clicked = crPage.selectPending();
+        logResult(\"verifyPendingRadioButton\", clicked, \"Pending radio button clickable\", String.valueOf(clicked));
+        Assert.assertTrue(clicked, \"Pending radio button could not be clicked\");
+    }
+
+    @Test(priority = 4, description = \"Verify Approve radio button is clickable\")
+    public void verifyApproveRadioButton() {
+        goToChangeRequest();
+        Assert.assertTrue(crPage.isPageVisible(), \"Change Request page not loaded\");
+        boolean clicked = crPage.selectApprove();
+        logResult(\"verifyApproveRadioButton\", clicked, \"Approve radio button clickable\", String.valueOf(clicked));
+        Assert.assertTrue(clicked, \"Approve radio button could not be clicked\");
+    }
+
+    @Test(priority = 5, description = \"Verify Reject radio button is clickable\")
+    public void verifyRejectRadioButton() {
+        goToChangeRequest();
+        Assert.assertTrue(crPage.isPageVisible(), \"Change Request page not loaded\");
+        boolean clicked = crPage.selectReject();
+        logResult(\"verifyRejectRadioButton\", clicked, \"Reject radio button clickable\", String.valueOf(clicked));
+        Assert.assertTrue(clicked, \"Reject radio button could not be clicked\");
+    }
+
+    @Test(priority = 6, description = \"Verify only one radio button is selected at a time\")
+    public void verifyRadioButtonMutualExclusivity() {
+        goToChangeRequest();
+        Assert.assertTrue(crPage.isPageVisible(), \"Change Request page not loaded\");
+        SoftAssert sa = new SoftAssert();
+        crPage.selectPending(); WaitUtils.sleep(500);
+        boolean pendingOk = !crPage.isApproveSelected() && !crPage.isRejectSelected();
+        sa.assertTrue(pendingOk, \"After Pending: Approve or Reject still selected\");
+        crPage.selectApprove(); WaitUtils.sleep(500);
+        boolean approveOk = !crPage.isPendingSelected() && !crPage.isRejectSelected();
+        sa.assertTrue(approveOk, \"After Approve: Pending or Reject still selected\");
+        crPage.selectReject(); WaitUtils.sleep(500);
+        boolean rejectOk = !crPage.isPendingSelected() && !crPage.isApproveSelected();
+        sa.assertTrue(rejectOk, \"After Reject: Pending or Approve still selected\");
+        logResult(\"verifyRadioButtonMutualExclusivity\", pendingOk && approveOk && rejectOk,
+                \"Radio buttons mutually exclusive\", String.valueOf(pendingOk && approveOk && rejectOk));
+        sa.assertAll();
+    }
+
+    @Test(priority = 7, description = \"Capture all Change Request records and export to Excel\")
+    public void captureAndExportChangeRequestRecords() {
+        goToChangeRequest();
+        Assert.assertTrue(crPage.isPageVisible(), \"Change Request page not loaded\");
+        crPage.selectPending(); WaitUtils.sleep(1500);
+        List<String[]> pendingRows = crPage.getAllRequestRows();
+        crPage.selectApprove(); WaitUtils.sleep(1500);
+        List<String[]> approveRows = crPage.getAllRequestRows();
+        crPage.selectReject(); WaitUtils.sleep(1500);
+        List<String[]> rejectRows = crPage.getAllRequestRows();
+        List<String[]> allRows = new ArrayList<>();
+        for (String[] r : pendingRows)  allRows.add(new String[]{\"Pending\",  r[0], r[1], r[2], r[3]});
+        for (String[] r : approveRows)  allRows.add(new String[]{\"Approved\", r[0], r[1], r[2], r[3]});
+        for (String[] r : rejectRows)   allRows.add(new String[]{\"Rejected\", r[0], r[1], r[2], r[3]});
+        excel.writeSheet(\"CR_Applications\", new String[]{\"Filter\", \"Request Type\", \"Status\", \"Date\", \"Description\"}, allRows);
+        excel.save();
+        String summary = \"Pending=\" + pendingRows.size() + \" | Approved=\" + approveRows.size() + \" | Rejected=\" + rejectRows.size() + \" | Total=\" + allRows.size();
+        logResult(\"captureAndExportChangeRequestRecords\", true, \"CR records exported\", summary);
+        List<String[]> log = new ArrayList<>();
+        log.add(new String[]{timestamp(), \"captureAndExportChangeRequestRecords\", \"PASS\", summary});
+        excel.writeSheet(\"Execution_Log\", new String[]{\"Timestamp\", \"TestName\", \"Status\", \"Notes\"}, log);
+        excel.save();
+    }
+
+    @Test(priority = 8, description = \"Verify Add button opens the Change Request form\")
+    public void verifyAddButtonOpensForm() {
+        goToChangeRequest();
+        Assert.assertTrue(crPage.isPageVisible(), \"Change Request page not loaded\");
+        boolean tapped = crPage.tapAddRequest();
+        Assert.assertTrue(tapped, \"Add button could not be tapped\");
+        WaitUtils.sleep(1500);
+        boolean formVisible = crPage.isAddFormVisible();
+        logResult(\"verifyAddButtonOpensForm\", formVisible, \"Add Change Request form opened\", String.valueOf(formVisible));
+        Assert.assertTrue(formVisible, \"Add form did not open after tapping Add button\");
+    }
+
+    @Test(priority = 9, description = \"Verify From-date calendar picker opens and can be confirmed\")
+    public void verifyFromDateCalendarPicker() {
+        goToChangeRequest();
+        Assert.assertTrue(crPage.isPageVisible(), \"Change Request page not loaded\");
+        String beforeVal = crPage.getFromDateValue();
+        boolean tapped = crPage.tapFromDate();
+        Assert.assertTrue(tapped, \"From-date field could not be tapped\");
+        WaitUtils.sleep(1000);
+        if (crPage.isDatePickerVisible()) {
+            boolean confirmed = crPage.confirmDatePicker(); WaitUtils.sleep(500);
+            String afterVal = crPage.getFromDateValue();
+            boolean dateSet = afterVal != null && !afterVal.isEmpty();
+            logResult(\"verifyFromDateCalendarPicker\", dateSet, \"From-date picker confirmed\", \"confirmed=\" + confirmed + \" | date=\" + afterVal);
+            Assert.assertTrue(dateSet, \"From-date not set after picker confirm\");
+        } else {
+            boolean prePopulated = beforeVal != null && !beforeVal.isEmpty();
+            logResult(\"verifyFromDateCalendarPicker\", tapped && prePopulated, \"From-date field tappable and pre-populated\", \"preValue=\" + beforeVal);
+        }
+    }
+
+    @Test(priority = 10, description = \"Verify To-date calendar picker opens and can be confirmed\")
+    public void verifyToDateCalendarPicker() {
+        goToChangeRequest();
+        Assert.assertTrue(crPage.isPageVisible(), \"Change Request page not loaded\");
+        String beforeVal = crPage.getToDateValue();
+        boolean tapped = crPage.tapToDate();
+        Assert.assertTrue(tapped, \"To-date field could not be tapped\");
+        WaitUtils.sleep(1000);
+        if (crPage.isDatePickerVisible()) {
+            boolean confirmed = crPage.confirmDatePicker(); WaitUtils.sleep(500);
+            String afterVal = crPage.getToDateValue();
+            boolean dateSet = afterVal != null && !afterVal.isEmpty();
+            logResult(\"verifyToDateCalendarPicker\", dateSet, \"To-date picker confirmed\", \"confirmed=\" + confirmed + \" | date=\" + afterVal);
+            Assert.assertTrue(dateSet, \"To-date not set after picker confirm\");
+        } else {
+            boolean prePopulated = beforeVal != null && !beforeVal.isEmpty();
+            logResult(\"verifyToDateCalendarPicker\", tapped && prePopulated, \"To-date field tappable and pre-populated\", \"preValue=\" + beforeVal);
+        }
+    }
+
+    @Test(priority = 11, description = \"Verify From-date, To-date and Apply button work for range filtering\")
+    public void verifyDateRangeFilter() {
+        goToChangeRequest();
+        Assert.assertTrue(crPage.isPageVisible(), \"Change Request page not loaded\");
+        SoftAssert sa = new SoftAssert();
+        String fromVal = crPage.getFromDateValue();
+        String toVal   = crPage.getToDateValue();
+        boolean fromTapped = crPage.tapFromDate(); WaitUtils.sleep(800);
+        if (crPage.isDatePickerVisible()) { crPage.confirmDatePicker(); WaitUtils.sleep(500); }
+        sa.assertTrue(fromTapped, \"From-date field not tappable\");
+        boolean toTapped = crPage.tapToDate(); WaitUtils.sleep(800);
+        if (crPage.isDatePickerVisible()) { crPage.confirmDatePicker(); WaitUtils.sleep(500); }
+        sa.assertTrue(toTapped, \"To-date field not tappable\");
+        boolean applied = crPage.tapApplyDateFilter();
+        sa.assertTrue(applied, \"Apply date filter button not tappable\");
+        logResult(\"verifyDateRangeFilter\", fromTapped && toTapped && applied,
+                \"Date range filter (From + To + Apply) functional\",
+                \"from=\" + fromVal + \" | to=\" + toVal + \" | applied=\" + applied);
+        sa.assertAll();
+    }
+}
+'''
+
+with open('src/test/java/tests/ChangeRequestTest.java', 'w', encoding='utf-8') as f:
+    f.write(clean)
+print('Written ' + str(len(clean)) + ' chars')
+"
+The command line is too long.
+# exit=1 at 2026-09-04T10:38:01.422952800Z

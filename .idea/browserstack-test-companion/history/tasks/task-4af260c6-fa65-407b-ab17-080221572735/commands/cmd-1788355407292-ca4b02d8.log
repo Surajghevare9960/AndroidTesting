@@ -1,0 +1,2 @@
+# 2026-09-02T13:23:27.298196600Z  $ more +60 AndroidTesting-master\test_bs_out.txt 2>&1 | findstr /n "." | findstr "^6[0-9]:\|^7[0-9]:\|^8[0-9]:"
+# exit=1 at 2026-09-02T13:23:27.573978600Z

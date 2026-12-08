@@ -1,0 +1,7 @@
+# 2026-09-02T12:21:44.063394400Z  $ cd AndroidTesting-master && python write_profile_test.py
+Traceback (most recent call last):
+  File "C:\Users\Heli\Suraj\AndroidTesting-master\AndroidTesting-master\write_profile_test.py", line 514, in <module>
+    with open('AndroidTesting-master/src/test/java/tests/MyProfileTest.java', 'w', encoding='utf-8') as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'AndroidTesting-master/src/test/java/tests/MyProfileTest.java'
+# exit=1 at 2026-09-02T12:21:44.661334500Z

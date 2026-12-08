@@ -1,0 +1,2 @@
+# 2026-09-02T13:19:27.171344600Z  $ cd AndroidTesting-master && run_bs_tests.bat > test_bs_out.txt 2>&1
+# exit=1 at 2026-09-02T13:20:03.900722400Z

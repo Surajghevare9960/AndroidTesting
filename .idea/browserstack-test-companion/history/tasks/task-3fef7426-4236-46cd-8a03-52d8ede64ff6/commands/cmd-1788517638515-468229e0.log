@@ -1,0 +1,28 @@
+# 2026-09-04T10:27:18.539382500Z  $ cd AndroidTesting-master && python -c "
+content = open('src/test/java/tests/ChangeRequestTest.java', 'r', encoding='utf-8').read()
+
+# The stale block starts at this exact string right after the closing brace of verifyDateRangeFilter
+stale = '        sa.assertAll();\n    }\n        String fromVal = crPage.getFromDateValue();'
+replacement = '        sa.assertAll();\n    }\n}'
+
+if stale in content:
+    result = content.replace(stale, replacement, 1)
+    open('src/test/java/tests/ChangeRequestTest.java', 'w', encoding='utf-8').write(result)
+    print('FIXED')
+else:
+    # Try with Windows line endings
+    stale_win = '        sa.assertAll();\r\n    }\r\n        String fromVal = crPage.getFromDateValue();'
+    if stale_win in content:
+        result = content.replace(stale_win, replacement, 1)
+        open('src/test/java/tests/ChangeRequestTest.java', 'w', encoding='utf-8').write(result)
+        print('FIXED (CRLF)')
+    else:
+        # Dump the bytes around the stale area for diagnosis
+        idx = content.find('sa.assertAll();\n    }\n')
+        if idx != -1:
+            snippet = repr(content[idx:idx+120])
+            print('SNIPPET: ' + snippet)
+        else:
+            print('sa.assertAll not found at all')
+"
+# exit=0 at 2026-09-04T10:27:19.336957800Z

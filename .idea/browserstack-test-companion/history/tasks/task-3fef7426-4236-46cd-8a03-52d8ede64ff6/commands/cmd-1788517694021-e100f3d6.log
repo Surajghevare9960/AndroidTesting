@@ -1,0 +1,31 @@
+# 2026-09-04T10:28:14.032119600Z  $ cd AndroidTesting-master && python -c "
+import sys
+
+lines = open('src/test/java/tests/ChangeRequestTest.java', 'r', encoding='utf-8').readlines()
+
+# Find the line index of the stale orphaned code
+# The stale block starts with '        String fromVal = crPage.getFromDateValue();'
+# appearing OUTSIDE a method (right after the closing brace of verifyDateRangeFilter)
+# We look for it after the last @Test annotation
+
+# Find the last occurrence of '        sa.assertAll();'
+last_sa_idx = -1
+for i, line in enumerate(lines):
+    if line.strip() == 'sa.assertAll();':
+        last_sa_idx = i
+
+# Find the '    }' that closes verifyDateRangeFilter (first } after last_sa_idx)
+method_close_idx = -1
+for i in range(last_sa_idx + 1, len(lines)):
+    if lines[i].rstrip() == '    }':
+        method_close_idx = i
+        break
+
+# Everything after method_close_idx up to the final '}' is stale
+# Keep lines[0..method_close_idx] then add '}\n'
+clean = lines[:method_close_idx + 1] + ['}\n']
+open('src/test/java/tests/ChangeRequestTest.java', 'w', encoding='utf-8').writelines(clean)
+print('FIXED: kept ' + str(len(clean)) + ' lines, removed ' + str(len(lines) - len(clean)) + ' stale lines')
+print('Last 3 lines: ' + repr(''.join(clean[-3:])))
+"
+# exit=0 at 2026-09-04T10:28:14.659082100Z

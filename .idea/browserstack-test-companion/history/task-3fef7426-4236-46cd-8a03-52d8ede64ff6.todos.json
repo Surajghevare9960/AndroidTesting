@@ -1,0 +1,35 @@
+{
+    "todos": [
+        {
+            "id": "7978dcbf-2216-4f78-88b4-6abc49ffd33f",
+            "content": "Update ChangeRequestPage.java with full locators (radio buttons, filter dates, list rows)",
+            "status": 2,
+            "phase": "mobile-test-automation"
+        },
+        {
+            "id": "1274fc7f-1043-48fa-baa3-95f9495dd3f2",
+            "content": "Write ChangeRequestTest.java (TestNG + Extent Report + Excel)",
+            "status": 2,
+            "phase": "mobile-test-automation"
+        },
+        {
+            "id": "f5872fbb-5de5-4ec5-a250-60671daa1102",
+            "content": "Add Change Request group to testng.xml",
+            "status": 2,
+            "phase": "mobile-test-automation"
+        },
+        {
+            "id": "3777dd56-bb7c-441c-b192-958e374d5721",
+            "content": "Verify selectors by navigating to Change Request screen on device",
+            "status": 2,
+            "phase": "mobile-test-automation"
+        },
+        {
+            "id": "da090cda-3386-44ff-ac57-e13f7399014b",
+            "content": "Fix duplicate/orphaned code block in ChangeRequestTest.java",
+            "status": 1,
+            "phase": "mobile-test-automation"
+        }
+    ],
+    "phase": "mobile-test-automation"
+}

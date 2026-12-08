@@ -1,0 +1,50 @@
+# 2026-09-04T10:24:24.158251500Z  $ cd AndroidTesting-master && python -c "
+f = open('src/test/java/tests/ChangeRequestTest.java', 'r', encoding='utf-8')
+lines = f.readlines()
+f.close()
+
+# Find the line that starts the stale orphaned block:
+# '        String fromVal = crPage.getFromDateValue();' appearing OUTSIDE a method
+# (i.e. after the closing brace of verifyDateRangeFilter)
+# Strategy: find the LAST occurrence of '        sa.assertAll();' then take the next two lines (    } and })
+# and stop there.
+
+last_sa = -1
+for i, line in enumerate(lines):
+    if line.strip() == 'sa.assertAll();':
+        last_sa = i
+
+print('last sa.assertAll() at line ' + str(last_sa+1))
+
+# Find the closing '    }' after last_sa
+method_end = -1
+for i in range(last_sa+1, len(lines)):
+    if lines[i].rstrip() == '    }':
+        method_end = i
+        break
+
+print('method_end at line ' + str(method_end+1))
+
+# The class closing '}' should be right after, possibly with blank lines
+class_end = -1
+for i in range(method_end+1, len(lines)):
+    stripped = lines[i].strip()
+    if stripped == '}':
+        class_end = i
+        break
+    elif stripped != '':
+        # Non-empty, non-brace line = stale code; stop before it
+        break
+
+print('class_end at line ' + str(class_end+1 if class_end != -1 else -1))
+
+if class_end != -1:
+    clean = lines[:class_end+1]
+else:
+    # No clean class end found; append one
+    clean = lines[:method_end+1] + ['}\n']
+
+open('src/test/java/tests/ChangeRequestTest.java', 'w', encoding='utf-8').writelines(clean)
+print('Written ' + str(len(clean)) + ' lines')
+"
+# exit=0 at 2026-09-04T10:24:24.754717Z

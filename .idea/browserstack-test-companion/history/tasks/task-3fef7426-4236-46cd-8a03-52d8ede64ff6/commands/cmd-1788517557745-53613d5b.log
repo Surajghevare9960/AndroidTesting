@@ -1,0 +1,23 @@
+# 2026-09-04T10:25:57.783481200Z  $ cd AndroidTesting-master && python -c "
+f = open('src/test/java/tests/ChangeRequestTest.java', 'r', encoding='utf-8')
+content = f.read()
+f.close()
+
+# The stale block starts right after the first closing brace of verifyDateRangeFilter
+# Find the exact boundary: the line 'sa.assertAll();\n    }\n' followed by stale code
+# We want to keep everything up to and including the FIRST 'sa.assertAll();\n    }\n'
+# then append the class closing brace
+
+marker = '        sa.assertAll();\n    }\n'
+first_idx = content.find(marker)
+if first_idx == -1:
+    print('MARKER NOT FOUND')
+else:
+    cut = first_idx + len(marker)
+    clean = content[:cut] + '}'
+    f2 = open('src/test/java/tests/ChangeRequestTest.java', 'w', encoding='utf-8')
+    f2.write(clean)
+    f2.close()
+    print('FIXED: file is now ' + str(len(clean)) + ' chars, ' + str(clean.count(chr(10))) + ' lines')
+"
+# exit=0 at 2026-09-04T10:25:58.332350500Z

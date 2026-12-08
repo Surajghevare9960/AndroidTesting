@@ -1,0 +1,3 @@
+# 2026-09-02T09:38:56.097861800Z  $ dir "%USERPROFILE%\.m2\wrapper\dists\apache-maven-3.9.9" /b /s 2>nul | findstr "mvn.cmd"
+C:\Users\Heli\.m2\wrapper\dists\apache-maven-3.9.9\8e74001100ff70d6af083c5511fcc5ec49282d7017cde82c3698eee8fdf86698\bin\mvn.cmd
+# exit=0 at 2026-09-02T09:38:56.216845Z

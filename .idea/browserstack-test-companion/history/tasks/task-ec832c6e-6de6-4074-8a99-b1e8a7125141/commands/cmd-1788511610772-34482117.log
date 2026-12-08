@@ -1,0 +1,2 @@
+# 2026-09-04T08:46:50.808448400Z  $ cd AndroidTesting-master && mvnw.cmd test-compile > compile_out.txt 2>&1
+# exit=1 at 2026-09-04T08:46:51.958436100Z

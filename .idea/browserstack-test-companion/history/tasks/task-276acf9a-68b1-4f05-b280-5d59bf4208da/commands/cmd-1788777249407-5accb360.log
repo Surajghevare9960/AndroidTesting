@@ -1,0 +1,4 @@
+# 2026-09-07T10:34:09.414519200Z  $ cd "C:\Users\Heli\Suraj\AndroidTesting-master\AndroidTesting-master" && mvnw.cmd compile -q 2>&1 > compile_out.txt & type compile_out.txt
+The JAVA_HOME environment variable is not defined correctly, 
+this environment variable is needed to run this program. 
+# exit=0 at 2026-09-07T10:34:12.063035500Z

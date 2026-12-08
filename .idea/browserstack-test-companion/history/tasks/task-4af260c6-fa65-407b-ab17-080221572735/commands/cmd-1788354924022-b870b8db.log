@@ -1,0 +1,4 @@
+# 2026-09-02T13:15:24.022810500Z  $ cmd /c "set JAVA_HOME=C:\Program Files\Java\jdk-21 && cd AndroidTesting-master && mvnw.cmd compile" 2>&1
+The JAVA_HOME environment variable is not defined correctly, 
+this environment variable is needed to run this program. 
+# exit=1 at 2026-09-02T13:15:24.807010200Z

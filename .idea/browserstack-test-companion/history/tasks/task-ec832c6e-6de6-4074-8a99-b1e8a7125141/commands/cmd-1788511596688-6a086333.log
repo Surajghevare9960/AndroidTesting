@@ -1,0 +1,2 @@
+# 2026-09-04T08:46:36.782347Z  $ cd AndroidTesting-master && mvnw.cmd compile -pl . -q 2>&1 | findstr /i "error warning" | findstr /i "LeavePage\|LeaveTest"
+# exit=1 at 2026-09-04T08:46:39.117334900Z

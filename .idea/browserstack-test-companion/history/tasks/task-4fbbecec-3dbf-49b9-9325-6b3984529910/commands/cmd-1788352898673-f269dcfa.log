@@ -1,0 +1,16 @@
+# 2026-09-02T12:41:38.675106200Z  $ dir "C:\Program Files\Java" 2>&1
+ Volume in drive C has no label.
+ Volume Serial Number is AB4E-6640
+
+ Directory of C:\Program Files\Java
+
+23/02/26  06:48 PM    <DIR>          .
+02/09/26  11:53 AM    <DIR>          ..
+02/01/26  06:50 PM    <DIR>          jdk-17
+03/01/26  03:53 PM    <DIR>          jdk-18.0.1
+03/01/26  03:47 PM    <DIR>          jdk-18.0.2.1
+03/01/26  04:15 PM    <DIR>          jdk-21
+05/10/23  07:19 PM    <DIR>          jdk-21.0.1
+               0 File(s)              0 bytes
+               7 Dir(s)  44,359,159,808 bytes free
+# exit=0 at 2026-09-02T12:41:38.801986900Z

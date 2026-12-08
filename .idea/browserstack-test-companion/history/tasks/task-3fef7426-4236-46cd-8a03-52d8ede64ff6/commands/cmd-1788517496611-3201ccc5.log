@@ -1,0 +1,15 @@
+# 2026-09-04T10:24:56.643224900Z  $ cd AndroidTesting-master && python -c "
+content = open('src/test/java/tests/ChangeRequestTest.java', 'r', encoding='utf-8').read()
+
+# The stale block starts at this exact string - everything from here to end of file is garbage
+stale_start = '\n        String fromVal = crPage.getFromDateValue();\n        sa.assertTrue(fromTapped, \"From-date field not tappable\");'
+
+idx = content.find(stale_start)
+if idx == -1:
+    print('NOT FOUND')
+else:
+    clean = content[:idx] + '\n}'
+    open('src/test/java/tests/ChangeRequestTest.java', 'w', encoding='utf-8').write(clean)
+    print('FIXED: removed ' + str(len(content) - len(clean)) + ' chars of stale code')
+"
+# exit=0 at 2026-09-04T10:24:57.864608100Z

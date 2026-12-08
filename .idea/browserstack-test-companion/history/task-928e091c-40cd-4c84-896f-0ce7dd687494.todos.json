@@ -1,0 +1,17 @@
+{
+    "todos": [
+        {
+            "id": "907a2e51-28b7-431e-a97c-e6a57022e5c1",
+            "content": "Set up test environment and verify project config",
+            "status": 2,
+            "phase": "mobile-test-fixer"
+        },
+        {
+            "id": "f0da5b94-4b02-488f-b0d1-7f7b7c931830",
+            "content": "Run MyProfileValidationTest and fix any failures",
+            "status": 1,
+            "phase": "mobile-test-fixer"
+        }
+    ],
+    "phase": "mobile-test-fixer"
+}

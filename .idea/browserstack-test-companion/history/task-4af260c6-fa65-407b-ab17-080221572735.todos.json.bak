@@ -1,0 +1,17 @@
+{
+    "todos": [
+        {
+            "id": "7b09350f-0537-4ed3-804d-cf2177df0310",
+            "content": "Update BaseTest.java to connect to BrowserStack and run the test suite",
+            "status": 2,
+            "phase": "mobile-test-fixer"
+        },
+        {
+            "id": "1b5bacf8-a434-4874-af23-cf8aa7327162",
+            "content": "Run the test suite on BrowserStack and report results",
+            "status": 2,
+            "phase": "mobile-test-fixer"
+        }
+    ],
+    "phase": ""
+}

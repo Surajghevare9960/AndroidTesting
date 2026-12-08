@@ -1,0 +1,2 @@
+# 2026-09-02T06:41:41.417437500Z  $ for /f "tokens=*" %i in ('where mvn 2^>nul') do echo %i
+# exit=1 at 2026-09-02T06:41:41.678429900Z

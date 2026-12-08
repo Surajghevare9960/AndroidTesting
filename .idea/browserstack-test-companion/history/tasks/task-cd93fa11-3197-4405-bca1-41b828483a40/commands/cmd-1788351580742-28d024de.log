@@ -1,0 +1,130 @@
+# 2026-09-02T12:19:40.749399900Z  $ powershell -Command "
+$part1 = 'package tests;
+
+import Reusable_methods.Menu_drawer;
+import io.appium.java_client.android.AndroidDriver;
+import io.qameta.allure.*;
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.WebDriverWait;
+import org.testng.Assert;
+import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.Test;
+import pages.DashboardPage;
+import pages.LoginPage;
+import pages.MyProfilePage;
+import utils.ConfigReader;
+import utils.ExcelUtils;
+import utils.WaitUtils;
+
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * MyProfileTest - Combined profile navigation, field validation, scrolling,
+ * Change Password dialog tests, and Allure reporting.
+ * Merges MyProfileTest + MyProfileValidationTest; duplicates removed.
+ */
+@Epic(""HRMS Mobile App"")
+@Feature(""My Profile"")
+public class MyProfileTest extends Base.BaseTest {
+
+    LoginPage     loginPage;
+    DashboardPage dashboardPage;
+    MyProfilePage myProfilePage;
+    Menu_drawer   menuDrawer;
+    ExcelUtils    excel;
+    WebDriverWait localWait;
+
+    private static final String[][] KNOWN_FIELDS = {
+        {""com.orange.payroll:id/txtvwEmpName"",      ""Employee Name""},
+        {""com.orange.payroll:id/txtvwEmpCode"",      ""Employee Code""},
+        {""com.orange.payroll:id/txtvwDesignation"",  ""Designation""},
+        {""com.orange.payroll:id/txtvwDeptName"",     ""Department""},
+        {""com.orange.payroll:id/txtvwBranch"",       ""Branch""},
+        {""com.orange.payroll:id/txtvwEmail"",        ""Email""},
+        {""com.orange.payroll:id/txtvwMobile"",       ""Mobile""},
+        {""com.orange.payroll:id/txtvwDOB"",          ""Date of Birth""},
+        {""com.orange.payroll:id/txtvwDOJ"",          ""Date of Joining""},
+        {""com.orange.payroll:id/txtvwGender"",       ""Gender""},
+        {""com.orange.payroll:id/txtvwBloodGroup"",   ""Blood Group""},
+        {""com.orange.payroll:id/txtvwAddress"",      ""Address""},
+        {""com.orange.payroll:id/txtvwReportingMgr"", ""Reporting Manager""},
+        {""com.orange.payroll:id/txtvwEmpStatus"",    ""Employee Status""},
+        {""com.orange.payroll:id/txtvwShift"",        ""Shift""},
+        {""com.orange.payroll:id/txtvwCategory"",     ""Category""},
+        {""com.orange.payroll:id/txtvwGrade"",        ""Grade""},
+        {""com.orange.payroll:id/txtvwPAN"",          ""PAN""},
+        {""com.orange.payroll:id/txtvwAadhar"",       ""Aadhar""},
+        {""com.orange.payroll:id/profilePic"",        ""Profile Photo""},
+    };
+
+    @BeforeMethod
+    public void initPages() {
+        loginPage     = new LoginPage(driver);
+        dashboardPage = new DashboardPage(driver);
+        myProfilePage = new MyProfilePage(driver);
+        menuDrawer    = new Menu_drawer(driver);
+        excel         = new ExcelUtils(ConfigReader.get(""excel.output.path""));
+        localWait     = new WebDriverWait(driver, Duration.ofSeconds(20));
+    }
+
+    @Test(priority = 1, description = ""Login before My Profile tests"")
+    @Story(""Authentication"") @Severity(SeverityLevel.BLOCKER)
+    @Description(""Perform login with credentials from config."")
+    public void initiateLogin() throws InterruptedException {
+        loginPage.login(ConfigReader.get(""serverName""), ConfigReader.get(""username""), ConfigReader.get(""password""));
+    }
+
+    @Test(priority = 2, description = ""Navigate to My Profile via Dashboard MY PROFILE card"")
+    @Story(""Navigation"") @Severity(SeverityLevel.CRITICAL)
+    @Description(""Tap the MY PROFILE card on the Dashboard and verify the profile screen loads."")
+    public void navigateToMyProfileFromDashboard() {
+        menuDrawer.goToDashboard(); WaitUtils.sleep(2000);
+        dashboardPage.clickMyProfile(); WaitUtils.sleep(2000);
+        boolean visible = myProfilePage.isProfileScreenVisible();
+        excel.appendTestResult(""MyProfile"", ""navigateToMyProfileFromDashboard"", visible ? ""PASS"" : ""FAIL"", ""Profile screen opened from Dashboard"", String.valueOf(visible), """");
+        excel.save();
+        Assert.assertTrue(visible, ""My Profile screen not visible after navigation from Dashboard"");
+    }
+
+    @Test(priority = 3, description = ""Navigate to My Profile via Menu Drawer"")
+    @Story(""Navigation"") @Severity(SeverityLevel.CRITICAL)
+    @Description(""Open My Profile via the side menu drawer and verify the screen loads."")
+    public void navigateToMyProfileFromMenu() {
+        menuDrawer.goToMyProfile(); WaitUtils.sleep(2000);
+        boolean visible = myProfilePage.isProfileScreenVisible();
+        excel.appendTestResult(""MyProfile"", ""navigateToMyProfileFromMenu"", visible ? ""PASS"" : ""FAIL"", ""Profile screen opened via menu drawer"", String.valueOf(visible), """");
+        excel.save();
+        Assert.assertTrue(visible, ""My Profile screen not visible after navigation from Menu Drawer"");
+    }
+
+    @Test(priority = 4, description = ""Capture all profile fields with scrolling and write to Excel"")
+    @Story(""Field Validation"") @Severity(SeverityLevel.NORMAL)
+    @Description(""Scroll through the profile screen, capture all known and new fields, write to Excel."")
+    public void captureAllProfileFields() {
+        menuDrawer.goToMyProfile(); WaitUtils.sleep(2000);
+        List<String[]> results = new ArrayList<>();
+        List<String> captured = new ArrayList<>();
+        for (String[] f : KNOWN_FIELDS) {
+            captured.add(f[0]);
+            String v = getTextSafe(f[0]);
+            results.add(new String[]{f[1], f[0], v, v.isEmpty() ? ""EMPTY"" : ""PASS"", """"});
+        }
+        for (int i = 0; i < 5; i++) {
+            swipeUp(); WaitUtils.sleep(1000);
+            for (String[] f : KNOWN_FIELDS) {
+                String v = getTextSafe(f[0]);
+                if (!v.isEmpty()) for (String[] r : results) if (r[0].equals(f[1]) && r[3].equals(""EMPTY"")) { r[2]=v; r[3]=""PASS""; }
+            }
+            detectNewElements(results, captured);
+        }
+        excel.writeSheet(""MyProfile_Fields"", new String[]{""Field Name"",""Resource ID"",""Actual Value"",""Status"",""Remarks""}, results);
+        excel.save();
+        Assert.assertFalse(getTextSafe(""com.orange.payroll:id/txtvwEmpName"").isEmpty(), ""Employee name is empty"");
+    }'
+Set-Content -Path 'AndroidTesting-master\src\test\java\tests\MyProfileTest.java' -Value `$part1 -Encoding UTF8
+Write-Host 'Part1 written'
+"
+# exit=0 at 2026-09-02T12:19:41.445357900Z

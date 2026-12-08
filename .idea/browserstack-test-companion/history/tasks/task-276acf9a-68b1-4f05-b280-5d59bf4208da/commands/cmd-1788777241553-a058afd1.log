@@ -1,0 +1,3 @@
+# 2026-09-07T10:34:01.575566100Z  $ cd AndroidTesting-master\AndroidTesting-master && mvn compile -pl . -q 2>&1 | findstr /i "error" | head /n 30
+The system cannot find the path specified.
+# exit=1 at 2026-09-07T10:34:01.741083200Z

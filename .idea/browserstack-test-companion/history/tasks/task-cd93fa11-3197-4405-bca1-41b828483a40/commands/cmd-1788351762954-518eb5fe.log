@@ -1,0 +1,2 @@
+# 2026-09-02T12:22:42.956412500Z  $ cd "C:\Users\Heli\Suraj\AndroidTesting-master\AndroidTesting-master" && mvnw.cmd test-compile > compile_out.txt 2>&1 & type compile_out.txt | findstr /i "error BUILD"
+# exit=1 at 2026-09-02T12:22:43.833567900Z

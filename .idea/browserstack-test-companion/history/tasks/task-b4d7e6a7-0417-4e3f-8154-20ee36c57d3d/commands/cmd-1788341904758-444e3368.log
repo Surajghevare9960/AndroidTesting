@@ -1,0 +1,2 @@
+# 2026-09-02T09:38:24.761154400Z  $ cd AndroidTesting-master && mvn test -Dsurefire.suiteXmlFiles=testng.xml -Dtest.groups=MyProfile_Tests -pl . 2>&1 | findstr /i "Tests run\|FAILED\|ERROR\|PASS\|Exception\|BUILD\|MyProfile"
+# exit=255 at 2026-09-02T09:38:24.929153Z

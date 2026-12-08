@@ -1,0 +1,6 @@
+# 2026-09-02T13:21:47.533857800Z  $ findstr /n "SessionNotCreated\|SessionNotStarted\|ERROR\|FAILURE\|Tests run\|Exception\|Could not start" AndroidTesting-master\test_bs_out.txt 2>&1
+28:[main] ERROR io.qameta.allure.AllureLifecycle - Could not update test container: container with uuid 6f424b24-9980-438c-9de2-c91c34d5f2f4 not found
+44:Could not start a new session. Possible causes are invalid address of the remote server or browser start-up failure. 
+47:	at io.appium.java_client.AppiumDriver.startSession(AppiumDriver.java:308)
+107:[ERROR]   SettingsTest>BaseTest.setup:62 � SessionNotCreated Could not start a new session. Possible causes are invalid address of the remote server or browser start-up failure. 
+# exit=0 at 2026-09-02T13:21:47.760366800Z

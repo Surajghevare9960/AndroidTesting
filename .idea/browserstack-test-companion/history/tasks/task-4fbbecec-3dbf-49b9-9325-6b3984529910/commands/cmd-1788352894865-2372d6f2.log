@@ -1,0 +1,4 @@
+# 2026-09-02T12:41:34.867247500Z  $ set JAVA_HOME=C:\Program Files\Java\jdk-21 && set PATH=C:\Program Files\Java\jdk-21\bin;%PATH% && cd AndroidTesting-master && "C:\Program Files\JetBrains\IntelliJ IDEA Community Edition 2025.1.2\plugins\maven\lib\maven3\bin\mvn.cmd" test-compile 2>&1
+The JAVA_HOME environment variable is not defined correctly, 
+this environment variable is needed to run this program. 
+# exit=1 at 2026-09-02T12:41:35.141033300Z

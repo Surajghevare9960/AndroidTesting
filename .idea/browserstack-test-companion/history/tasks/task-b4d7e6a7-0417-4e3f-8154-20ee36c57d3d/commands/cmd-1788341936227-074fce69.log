@@ -1,0 +1,4 @@
+# 2026-09-02T09:38:56.228844100Z  $ type AndroidTesting-master\mvnw.cmd 2>nul | findstr /i "JAVA_HOME\|java_home\|javahome" | head
+'head' is not recognized as an internal or external command,
+operable program or batch file.
+# exit=255 at 2026-09-02T09:38:56.398835600Z

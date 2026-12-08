@@ -1,0 +1,13 @@
+# 2026-09-04T10:22:15.290842Z  $ cd AndroidTesting-master && python -c "
+content = open('src/test/java/tests/ChangeRequestTest.java', 'r', encoding='utf-8').read()
+# Find the clean end: last occurrence of sa.assertAll(); followed by closing braces
+marker = '        sa.assertAll();\n    }\n}'
+idx = content.rfind(marker)
+if idx != -1:
+    clean = content[:idx + len(marker)]
+    open('src/test/java/tests/ChangeRequestTest.java', 'w', encoding='utf-8').write(clean)
+    print('FIXED: file truncated at correct end, length=' + str(len(clean)))
+else:
+    print('MARKER NOT FOUND')
+"
+# exit=0 at 2026-09-04T10:22:16.177807800Z

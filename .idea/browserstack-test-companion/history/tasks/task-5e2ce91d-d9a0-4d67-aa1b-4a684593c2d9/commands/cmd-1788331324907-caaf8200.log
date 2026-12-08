@@ -1,0 +1,14 @@
+# 2026-09-02T06:42:04.913525500Z  $ powershell -Command "$env:JAVA_HOME='C:\Program Files\Java\jdk-21'; Set-Location 'AndroidTesting-master'; .\mvnw.cmd compile test-compile -q 2>&1"
+[ERROR] COMPILATION ERROR : 
+[ERROR] /C:/Users/Heli/Suraj/AndroidTesting-master/AndroidTesting-master/src/test/java/utils/TimeLogDashboard.java:[207,66] local variables referenced from a lambda expression must be final or effectively final
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.11.0:testCompile (default-testCompile) on project HRMS: Compilation failure
+[ERROR] /C:/Users/Heli/Suraj/AndroidTesting-master/AndroidTesting-master/src/test/java/utils/TimeLogDashboard.java:[207,66] local variables referenced from a lambda expression must be final or effectively final
+[ERROR] 
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+# exit=1 at 2026-09-02T06:42:40.084743300Z

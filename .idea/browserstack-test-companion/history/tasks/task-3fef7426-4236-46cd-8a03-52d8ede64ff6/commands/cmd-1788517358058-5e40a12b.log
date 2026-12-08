@@ -1,0 +1,36 @@
+# 2026-09-04T10:22:38.058366Z  $ cd AndroidTesting-master && python -c "
+f = open('src/test/java/tests/ChangeRequestTest.java', 'r', encoding='utf-8')
+lines = f.readlines()
+f.close()
+
+# Find the line index of the FIRST occurrence of '        sa.assertAll();'
+# followed by '    }' and then '}' — that is the real end of verifyDateRangeFilter
+# We keep everything up to and including the '}' that closes the class after that block.
+
+# Strategy: find the first 'sa.assertAll();' line, then find the next two closing braces
+first_sa = -1
+for i, line in enumerate(lines):
+    if line.strip() == 'sa.assertAll();':
+        first_sa = i
+        break
+
+if first_sa == -1:
+    print('ERROR: sa.assertAll() not found')
+else:
+    # Find the closing '    }' of the method (first } after sa.assertAll)
+    method_close = -1
+    for i in range(first_sa+1, len(lines)):
+        if lines[i].strip() == '}':
+            method_close = i
+            break
+    # Find the closing '}' of the class (next } after method_close)
+    class_close = -1
+    for i in range(method_close+1, len(lines)):
+        if lines[i].strip() == '}':
+            class_close = i
+            break
+    clean = lines[:class_close+1]
+    open('src/test/java/tests/ChangeRequestTest.java', 'w', encoding='utf-8').writelines(clean)
+    print('FIXED: kept ' + str(len(clean)) + ' lines, removed ' + str(len(lines)-len(clean)) + ' stale lines')
+"
+# exit=0 at 2026-09-04T10:22:38.861216Z

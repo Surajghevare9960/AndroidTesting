@@ -1,0 +1,65 @@
+{
+    "todos": [
+        {
+            "id": "52291127-47e6-4517-afb2-b965cf2120d4",
+            "content": "Inspect existing framework: Base, Config, Page classes, Test classes",
+            "status": 2,
+            "phase": "mobile-test-automation"
+        },
+        {
+            "id": "846a0cd1-5e93-43d9-9ef2-7e5f647909dd",
+            "content": "Inspect existing Dashboard, MyProfile, Attendance page classes and test classes",
+            "status": 2,
+            "phase": "mobile-test-automation"
+        },
+        {
+            "id": "d4a72a04-72df-4d80-8524-22dc9c1a9a32",
+            "content": "Inspect existing locators and reusable methods",
+            "status": 2,
+            "phase": "mobile-test-automation"
+        },
+        {
+            "id": "c8f583da-a21a-46d9-989c-ad840df14f97",
+            "content": "Enhance DashboardPage and DashboardTest with maximum coverage",
+            "status": 2,
+            "phase": "mobile-test-automation"
+        },
+        {
+            "id": "31596f02-4b95-4fd2-85c3-28a40830bd03",
+            "content": "Create MyProfilePage and MyProfileTest with maximum coverage",
+            "status": 2,
+            "phase": "mobile-test-automation"
+        },
+        {
+            "id": "4d44d579-f8bf-437c-9183-9efc9e3cb302",
+            "content": "Enhance AttendancePage and AttendanceTest with maximum coverage",
+            "status": 2,
+            "phase": "mobile-test-automation"
+        },
+        {
+            "id": "5c1105c0-cd6e-4ed2-bd05-7aff1722eaf8",
+            "content": "Enhance ClockingTest with maximum coverage",
+            "status": 2,
+            "phase": "mobile-test-automation"
+        },
+        {
+            "id": "6605d57d-30c9-4232-9c18-dbafe63983e1",
+            "content": "Update testng.xml to include MyProfileTest and MyProfileValidationTest",
+            "status": 2,
+            "phase": "mobile-test-automation"
+        },
+        {
+            "id": "9af42488-758c-458d-8bbd-6bbfcf851623",
+            "content": "Verify project compiles successfully",
+            "status": 2,
+            "phase": "mobile-test-automation"
+        },
+        {
+            "id": "d89fc0fa-03b0-4ab3-b6ce-cde25d04940b",
+            "content": "Fix MY PROFILE locator from live DOM, add MyProfileValidationTest",
+            "status": 2,
+            "phase": "mobile-test-automation"
+        }
+    ],
+    "phase": ""
+}

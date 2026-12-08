@@ -1,0 +1,29 @@
+{
+    "todos": [
+        {
+            "id": "ab37197a-c0e4-439e-9fda-f973fbafb7c8",
+            "content": "Read existing ChangeRequestPage.java and related files to understand current structure",
+            "status": 2,
+            "phase": "mobile-test-automation"
+        },
+        {
+            "id": "72fe3c8e-24b4-4e01-8698-e6bbdb9a80ab",
+            "content": "Add Dependent/Favourite form methods to ChangeRequestPage.java",
+            "status": 2,
+            "phase": "mobile-test-automation"
+        },
+        {
+            "id": "69d2a261-edd4-4a06-a140-bd98d2108cd3",
+            "content": "Write comprehensive ChangeRequestTest.java with all cases, validations, loops, and Extent/TestNG reporting",
+            "status": 2,
+            "phase": "mobile-test-automation"
+        },
+        {
+            "id": "61237411-ff01-4bfa-98b7-f34abcf811d8",
+            "content": "Verify testng.xml already includes ChangeRequestTest and confirm files compile",
+            "status": 2,
+            "phase": "mobile-test-automation"
+        }
+    ],
+    "phase": ""
+}

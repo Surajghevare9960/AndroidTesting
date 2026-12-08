@@ -1,0 +1,2 @@
+# 2026-09-09T14:08:28.611371100Z  $ cd C:\Users\Heli\Suraj\AndroidTesting-master\AndroidTesting-master && mvnw.cmd test -Dtest=tests.LoginTest -Dsurefire.failIfNoSpecifiedTests=false > compile_verify.txt 2>&1 && type compile_verify.txt
+# exit=1 at 2026-09-09T14:08:30.179342300Z

@@ -1,0 +1,5 @@
+# 2026-09-02T12:20:39.936771700Z  $ python -c "
+content = open('AndroidTesting-master/src/test/java/tests/MyProfileTest.java', encoding='utf-8').read()
+print(len(content), 'chars written so far')
+"
+# exit=0 at 2026-09-02T12:20:40.332517700Z

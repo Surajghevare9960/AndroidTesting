@@ -1,0 +1,4 @@
+# 2026-09-09T14:08:23.443339500Z  $ cd AndroidTesting-master\AndroidTesting-master && mvnw.cmd test -pl . -Dtest=tests.LoginTest -Dsurefire.failIfNoSpecifiedTests=false 2>&1 > compile_verify.txt & type compile_verify.txt
+The system cannot find the path specified.
+The system cannot find the file specified.
+# exit=1 at 2026-09-09T14:08:23.613337500Z

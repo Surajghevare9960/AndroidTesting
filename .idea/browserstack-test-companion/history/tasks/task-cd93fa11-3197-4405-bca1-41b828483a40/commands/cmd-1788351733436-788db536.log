@@ -1,0 +1,11 @@
+# 2026-09-02T12:22:13.447800Z  $ python -c "
+lines = open(r'C:\Users\Heli\Suraj\AndroidTesting-master\AndroidTesting-master\src\test\java\tests\MyProfileTest.java', encoding='utf-8').readlines()
+print('Total lines:', len(lines))
+print('First line:', lines[0].strip())
+print('Last line:', lines[-1].strip())
+import re
+tests = [l.strip() for l in lines if re.match(r'\s*public void \w+\(', l)]
+print('Test methods:', len(tests))
+for t in tests: print(' ', t)
+"
+# exit=0 at 2026-09-02T12:22:14.024149Z

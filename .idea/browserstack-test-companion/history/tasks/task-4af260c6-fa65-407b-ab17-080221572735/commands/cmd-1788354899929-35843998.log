@@ -1,0 +1,4 @@
+# 2026-09-02T13:14:59.930773400Z  $ cd AndroidTesting-master && mvn compile -q 2>&1
+'mvn' is not recognized as an internal or external command,
+operable program or batch file.
+# exit=1 at 2026-09-02T13:15:00.002493600Z
