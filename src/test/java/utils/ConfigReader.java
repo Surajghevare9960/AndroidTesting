@@ -1,5 +1,7 @@
 package utils;
 
+import java.io.FileInputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.util.Properties;
 
@@ -26,6 +28,7 @@ public class ConfigReader {
         }
     }
 
+
     /** Returns the value for the given key, or throws if missing. */
     public static String get(String key) {
         String value = props.getProperty(key);
@@ -38,5 +41,26 @@ public class ConfigReader {
     /** Returns the value for the given key, or the defaultValue if missing. */
     public static String get(String key, String defaultValue) {
         return props.getProperty(key, defaultValue).trim();
+    }
+
+
+    private static Properties properties = new Properties();
+
+    static {
+        try {
+            FileInputStream fis = new FileInputStream(
+                    "src/test/resources/config/config.properties"
+            );
+
+            properties.load(fis);
+            fis.close();
+
+        } catch (IOException e) {
+            throw new RuntimeException("Unable to load config.properties", e);
+        }
+    }
+
+    public static String getProperty(String key) {
+        return properties.getProperty(key);
     }
 }

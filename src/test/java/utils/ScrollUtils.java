@@ -9,7 +9,7 @@ import org.openqa.selenium.WebElement;
  */
 public class ScrollUtils {
 
-    private final AndroidDriver driver;
+    private static AndroidDriver driver;
 
     public ScrollUtils(AndroidDriver driver) {
         this.driver = driver;
@@ -50,7 +50,7 @@ public class ScrollUtils {
     /**
      * Scroll down by a fixed swipe gesture.
      */
-    public void scrollDown(AndroidDriver driver) {
+    public static void scrollDownn() {
         int height = driver.manage().window().getSize().getHeight();
         int width  = driver.manage().window().getSize().getWidth();
         driver.executeScript("mobile: swipeGesture", new java.util.HashMap<String, Object>() {{
@@ -61,5 +61,23 @@ public class ScrollUtils {
             put("direction", "up");
             put("percent", 0.75);
         }});
+    }
+    // scroll utils for the scrolling the page up
+    public static void scrollUp() {
+
+        driver.findElement(AppiumBy.androidUIAutomator(
+                "new UiScrollable(new UiSelector().scrollable(true))" +
+                        ".setAsVerticalList().scrollBackward()"
+        ));
+    }
+    // scroll utils for the scrolling the page down
+
+    // Scroll downward
+    public static void scrollDown() {
+
+        driver.findElement(AppiumBy.androidUIAutomator(
+                "new UiScrollable(new UiSelector().scrollable(true))" +
+                        ".setAsVerticalList().scrollForward()"
+        ));
     }
 }

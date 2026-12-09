@@ -79,6 +79,9 @@ public class Menu_drawer {
     @FindBy(id = "com.orange.payroll:id/nav_Canteen")
     public WebElement navCanteen;
 
+    @FindBy(xpath = "//android.widget.ImageButton[@content-desc=\"Navigate up\"]")
+    public WebElement Navigateback;
+
     // ── Items below Canteen need scroll – located by CheckedTextView text ───
     // XPath pattern confirmed from DOM:
     //   //android.widget.CheckedTextView
@@ -283,6 +286,10 @@ public class Menu_drawer {
         if (!clickByMenuText("Signout")) {
             clickByMenuText("Logout");
         }
+    }
+
+    public void navigateup (){
+        wait.until(ExpectedConditions.elementToBeClickable(Navigateback)).click();
     }
 
     /**

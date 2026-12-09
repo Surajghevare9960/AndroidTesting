@@ -1,15 +1,14 @@
 package pages;
 
+import io.appium.java_client.AppiumBy;
 import io.appium.java_client.android.AndroidDriver;
-import org.apache.commons.math3.analysis.function.Exp;
-import org.apache.poi.xddf.usermodel.text.XDDFParagraphBulletProperties;
-import org.apache.xmlbeans.impl.xb.xsdschema.FieldDocument;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
+import utils.ConfigReader;
 
 import java.time.Duration;
 import java.util.ArrayList;
@@ -43,6 +42,7 @@ public class ChangeRequestPage {
 
     private final AndroidDriver driver;
     private final WebDriverWait wait;
+    ConfigReader config;
 
     // ── Toolbar ───────────────────────────────────────────────────────────────
 
@@ -194,11 +194,20 @@ public class ChangeRequestPage {
     @FindBy(id = "com.orange.payroll:id/cv_txtNew")
     public WebElement addnewdependantdetail;
 
+    @FindBy(xpath = "//android.widget.TextView[@text=\"Dependent\"]")
+    public WebElement getaddnewpagetitle;
+
     @FindBy(id = "com.orange.payroll:id/cv_txtExist")
     public WebElement updateexistingdetail;
 
+    @FindBy(xpath = "//android.widget.TextView[@text=\"Existing Dependent\"]")
+    public WebElement updateexistingpagetitle;
+
     @FindBy(xpath = "//android.widget.TextView[@resource-id=\"com.orange.payroll:id/textView\" and @text=\"Favourite\"]")
     public WebElement addfavdetails;
+
+    @FindBy(xpath = "//android.widget.TextView[@text=\"Favourite\"]")
+    public WebElement favedetailspagetitle;
 
 
 
@@ -403,11 +412,73 @@ public class ChangeRequestPage {
 
 
 
+
+
+
     public void submitRequest() {
 
         wait.until(ExpectedConditions.elementToBeClickable(saveBtn)).click();
     }
 
+    public String getFromDateValue() {
+        try { return fromDateField.getText(); } catch (Exception e) { return ""; }
+    }
+
+    public String getToDateValue () {
+        try {return toDateField.getText();} catch (Exception e){return "";}
+    }
+
+
+    // Date Picker options :
+
+    public void selectYear () {
+        wait.until(ExpectedConditions.elementToBeClickable(Clickyear)).click();
+    }
+
+
+    public void selectYearasperconfig(String year) {
+        //config =  new ConfigReader(ConfigReader.get("excel.output.path"));
+
+        int targetYear = Integer.parseInt(year);
+        int referenceYear = 2025;
+
+        String yearLocator =
+                "new UiSelector().text(\"" + year + "\")";
+        int maxScrolls = 200;
+
+        for (int i = 0; i < maxScrolls; i++) {
+
+            // Scroll upward
+            driver.findElement(AppiumBy.androidUIAutomator(
+                    "new UiScrollable(new UiSelector().scrollable(true))" +
+                            ".setAsVerticalList()" +
+                            ".scrollBackward()" +
+                            ".scrollIntoView(" + yearLocator + ")"
+            )).click();
+
+            {
+
+                // Scroll downward
+                driver.findElement(AppiumBy.androidUIAutomator(
+                        "new UiScrollable(new UiSelector().scrollable(true))" +
+                                ".setAsVerticalList()" +
+                                ".scrollForward()" +
+                                ".scrollIntoView(" + yearLocator + ")"
+                )).click();
+
+            }
+
+            // Select 2025 directly
+            driver.findElement(AppiumBy.androidUIAutomator(
+                    yearLocator
+            )).click();
+
+        }
+
+
+
+        System.out.println("Selected Year: " + year);
+    }
     // ═════════════════════════════════════════════════════════════════════════
     //  DEPENDENT TAB
     // ═════════════════════════════════════════════════════════════════════════
@@ -449,6 +520,39 @@ public class ChangeRequestPage {
             return false;
         }
     }
+
+    public boolean getaddnewdependantrequesttitle (){
+        try {
+            wait.until(ExpectedConditions.visibilityOf(getaddnewpagetitle)).isDisplayed();
+            return true;
+        }catch (Exception e) {
+            System.out.println("get title request failed "+ e.getMessage() );
+            return false;
+        }
+    }
+
+    public boolean getupdateexistingrequesttitle (){
+        try{
+            wait.until(ExpectedConditions.visibilityOf(updateexistingpagetitle)).isDisplayed();
+            return true;
+        }catch (Exception e) {
+            System.out.println("get page title request failed : " + e.getMessage());
+            return false;
+        }
+    }
+
+    public boolean getfavdetailpagetitle (){
+        try {
+            wait.until(ExpectedConditions.visibilityOf(favedetailspagetitle)).isDisplayed();
+            return true;
+        } catch (Exception e) {
+            System.out.println("fav tab title failed to view : " +e.getMessage());
+            return false;
+        }
+    }
+
+
+
 
     // ############################################################################################################
 
