@@ -1,0 +1,28 @@
+name: Appium Mobile Tests
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch: # Adds a manual "Run workflow" button in GitHub
+
+jobs:
+  appium-tests:
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Check connected Android device
+        run: adb devices
+
+      - name: Start Appium Server & Run Maven Tests
+        shell: powershell
+        run: |
+          $appium = Start-Process -FilePath "appium" -ArgumentList "--port 4723" -PassThru -NoNewWindow
+          Start-Sleep -Seconds 5
+          try {
+            mvn test
+          } finally {
+            Stop-Process -Id $appium.Id -Force -ErrorAction SilentlyContinue
+          }
