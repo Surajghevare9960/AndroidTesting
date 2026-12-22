@@ -2,14 +2,18 @@ package tests;
 
 import Base.BaseTest;
 import Reusable_methods.Menu_drawer;
+import listeners.ExtentReportListener;
 import org.testng.Assert;
+import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 import pages.BirthdayAnniversaryPage;
 import utils.ExcelUtils;
 import utils.WaitUtils;
 
+import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -26,6 +30,13 @@ public class BirthdayAnniversaryTest extends BaseTest {
         menuDrawer = new Menu_drawer(driver);
         baPage     = new BirthdayAnniversaryPage(driver);
         excel      = new ExcelUtils(utils.ConfigReader.get("excel.output.path"));
+    }
+
+    @AfterMethod(alwaysRun = true)
+    public void resetBirthdayTestState() {
+        if (menuDrawer != null) {
+            menuDrawer.resetToKnownState();
+        }
     }
 
     @Test(priority = 1, description = "Verify Birthday & Anniversary page loads")
@@ -100,5 +111,123 @@ public class BirthdayAnniversaryTest extends BaseTest {
 
     private <T extends org.openqa.selenium.WebElement> String safeText(List<T> list, int idx) {
         try { return list.get(idx).getText(); } catch (Exception e) { return ""; }
+    }
+
+    @Test(priority = 4, description = "Capture anniversary list")  // 21/12/2026--added by suraj
+    public void verifyBirthdaycardvisibility () {
+        menuDrawer.goToBirthdayAnniversary();
+        WaitUtils.sleep(2000);
+        boolean visible = baPage.isBirthdaycardVisible();
+        excel.appendTestResult("Birthday & Anniversary", "verifyBirthdaycardvisibility",
+                visible ? "PASS" : "FAIL",
+                "Birthday Card visible", String.valueOf(visible), "");
+        excel.save();
+        Assert.assertTrue(visible, "Birtday Card is not visible to the user ");
+    }
+
+    private void logFailureAndAssert(boolean condition, String failureMessage, String passMessage) {
+        if (condition) {
+            ExtentReportListener.logPass(passMessage);
+        } else {
+            ExtentReportListener.logFail(failureMessage);
+        }
+        Assert.assertTrue(condition, failureMessage);
+    }
+
+    @Test(priority = 5, description = "Verify Birthday card is displayed") // 21/12/2026- added by suraj
+    public void verifyBirthdayCardForAutomation() {
+        menuDrawer.goToBirthdayAnniversary();
+        WaitUtils.sleep(2000);
+        logFailureAndAssert(baPage.isBirthdaycardVisible(),
+                "Birthday card is not visible",
+                "Birthday card is visible");
+    }
+
+    @Test(priority = 6, description = "Capture Birthday details and save in TestData.xlsx") // 21/12/2026-- added by suraj
+    public void captureBirthdayDetails() {
+        menuDrawer.goToBirthdayAnniversary();
+        //WaitUtils.sleep(2000);
+        String name = baPage.getBirthdayEmployeeName();
+        String designation = baPage.getBirthdayDesignation();
+        String date = baPage.getBirthdayDate();
+        String branch = baPage.getBirthdayBranch();
+
+        String testDataPath = Paths.get(System.getProperty("user.dir"),
+                "src", "test", "resources", "config", "TestData.xlsx").toString();
+        ExcelUtils testDataExcel = new ExcelUtils(testDataPath);
+        testDataExcel.writeSheet("Birthday_Automation",
+                new String[]{"Employee Name", "Designation", "Birthday Date", "Branch"},
+                Collections.singletonList(new String[]{name, designation, date, branch}));
+        testDataExcel.save();
+
+        logFailureAndAssert(!name.isEmpty() && !date.isEmpty(),
+                "Birthday details were not captured",
+                "Birthday details captured and saved in TestData.xlsx");
+    }
+
+    @Test(priority = 7, description = "Click Like and verify liked status")// 21/12/2026--added by suraj
+    public void likeBirthdayCard() {
+        menuDrawer.goToBirthdayAnniversary();
+
+        int previousCount = Integer.parseInt(baPage.likeCount.getText().trim());
+
+        baPage.clickLike();
+
+        Assert.assertTrue(baPage.isLiked(previousCount), "Like functionality failed. Count did not increase by 1.");
+
+    }
+
+    @Test(priority = 8, description = "Verify Comment control is displayed") //21/12/2026--added by suraj
+    public void verifyCommentIsDisplayed() {
+        menuDrawer.goToBirthdayAnniversary();
+        logFailureAndAssert(baPage.isCommentVisible(), "Comment control is not visible", "Comment control is visible");
+    }
+
+    @Test(priority = 9, description = "Click Comment and verify Event Details") //21/12/2026--added by suraj
+    public void openBirthdayEventDetails() {
+        menuDrawer.goToBirthdayAnniversary();
+        baPage.clickComment();
+        WaitUtils.sleep(1500);
+        logFailureAndAssert(baPage.isEventDetailsVisible(), "Event Details page did not open", "Event Details page opened");
+        menuDrawer.navigateup();
+    }
+
+    @Test(priority = 10, description = "Enter Birthday comment") //21/12/2026--added by suraj
+    public void enterBirthdayComment() {
+        menuDrawer.goToBirthdayAnniversary();
+        baPage.clickComment();
+        baPage.enterComment("Happy Birthday! Wishing you a wonderful year ahead.");
+        baPage.clickSend();
+        ExtentReportListener.logPass("Birthday comment entered");
+        menuDrawer.navigateup();
+    }
+
+    @Test(priority = 11, description = "Send Birthday comment and verify submission") //21/12/2026--added by suraj
+    public void sendBirthdayComment() {
+        menuDrawer.goToBirthdayAnniversary();
+        baPage.clickComment();
+        String comment = "Birthday Wishes";
+
+        baPage.enterComment(comment);
+        baPage.clickSend();
+        System.out.println("Comment submitted successfully.");
+
+        Assert.assertTrue(baPage.isCommentSubmitted(comment), "Comment submission failed or comment text does not match.");
+
+        System.out.println("Comment matched successfully.");
+        baPage.deleteenteredComment();
+        System.out.println("Comment deleted successfully.");
+        menuDrawer.navigateup();
+    }
+
+    @Test(priority = 12, description = "Navigate up and verify navigation") //21/12/2026--added by suraj
+    public void navigateUpFromEventDetails() {
+        menuDrawer.goToBirthdayAnniversary();
+        baPage.clickComment();
+        baPage.navigateUp();
+        WaitUtils.sleep(1500);
+        logFailureAndAssert(baPage.isNavigationSuccessful(),
+                "Navigate up did not return to a verified Birthday page",
+                "Navigate up navigation verified");
     }
 }

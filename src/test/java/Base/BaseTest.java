@@ -40,9 +40,24 @@ public class BaseTest {
         caps.setCapability("appium:automationName", "UiAutomator2");
         caps.setCapability("appium:deviceName",     "JFJVZ5P7O7ORCQIR");
         caps.setCapability("appium:udid",           "JFJVZ5P7O7ORCQIR");
+        // new addition appium device name
+       // caps.setCapability("appium:deviceName", "CPH2889");
+        //caps.setCapability("appium:udid", "adb-JFJVZ5P7O7ORCQIR-rOpBAy._adb-tls-connect._tcp");
+
+
+
         caps.setCapability("appium:appPackage",     "com.orange.payroll");
        caps.setCapability("appium:appActivity",    "com.orange.payroll.Activity.SplashActivity");
         caps.setCapability("appium:noReset",        true);
+
+        // wirelessly added the device
+        // Increase APK installation timeout
+        caps.setCapability("appium:uiautomator2ServerInstallTimeout", 120000);
+
+
+
+
+
 
         //DesiredCapabilities caps = new DesiredCapabilities();
 

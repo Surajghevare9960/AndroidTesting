@@ -4,6 +4,7 @@ import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
 import java.io.*;
+import java.nio.file.Paths;
 import java.util.List;
 import java.util.Map;
 
@@ -17,8 +18,9 @@ import java.util.Map;
  */
 public class ExcelUtils {
 
-    private final String filePath;
-    private Workbook workbook;
+    private static String filePath;
+    private static Workbook workbook;
+    private static Sheet sheet;
 
     public ExcelUtils(String filePath) {
         this.filePath = filePath;
@@ -79,6 +81,98 @@ public class ExcelUtils {
 
         System.out.println("✅ Sheet written: " + sheetName + " (" + rows.size() + " rows)");
     }
+
+    // Read write excel sheet for Test data
+    public static void setExcelFile(
+            String fileName, String sheetName) {
+
+        try {
+            filePath = Paths.get(
+                    System.getProperty("user.dir"),
+                    "src", "test", "resources",
+                    "config", fileName
+            ).toString();
+
+            FileInputStream fis =
+                    new FileInputStream(filePath);
+
+            workbook = WorkbookFactory.create(fis);
+            fis.close();
+
+            sheet = workbook.getSheet(sheetName);
+
+            if (sheet == null) {
+                throw new RuntimeException(
+                        "Sheet not found: " + sheetName);
+            }
+
+        } catch (Exception e) {
+            throw new RuntimeException(
+                    "Unable to load Excel file", e);
+        }
+    }
+
+    // Read cell data
+    public static String getCellData(
+            int rowNum, int colNum) {
+
+        DataFormatter formatter = new DataFormatter();
+
+        Row row = sheet.getRow(rowNum);
+
+        if (row == null || row.getCell(colNum) == null) {
+            return "";
+        }
+
+        return formatter.formatCellValue(
+                row.getCell(colNum));
+    }
+
+    // Update cell data
+    public static void setCellData(
+            int rowNum, int colNum, String value) {
+
+        try {
+            Row row = sheet.getRow(rowNum);
+
+            if (row == null) {
+                row = sheet.createRow(rowNum);
+            }
+
+            Cell cell = row.getCell(colNum);
+
+            if (cell == null) {
+                cell = row.createCell(colNum);
+            }
+
+            cell.setCellValue(value);
+
+            try (FileOutputStream fos =
+                         new FileOutputStream(filePath)) {
+                workbook.write(fos);
+            }
+
+        } catch (Exception e) {
+            throw new RuntimeException(
+                    "Unable to update Excel data", e);
+        }
+    }
+
+    public static void closeExcel() {
+        try {
+            if (workbook != null) {
+                workbook.close();
+                workbook = null;
+                sheet = null;
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+
+
+    /// //////////////////////////////////////////////////////////////////////////////////
 
     // -----------------------------------------------------------------------
     // Write a sheet from a List<Map<String,String>> (DB result set style)

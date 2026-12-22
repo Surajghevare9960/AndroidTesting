@@ -191,6 +191,7 @@ public class DashboardTest extends Base.BaseTest {
         System.out.println("approval badges button Clicked successfully !!");
 
     }
+    // TC - 09 Verify the Approval tiles are working or not
     @Test(priority = 10, description = "Employee Id Card page showing or not ")
     public void verifyIDcardpagevisible(){
         WaitUtils.sleep(2000);

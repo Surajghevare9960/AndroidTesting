@@ -1,4 +1,4 @@
 package pages;
 
-public class Expeception {
+public class Expeception extends Throwable {
 }

@@ -3,13 +3,19 @@ package Reusable_methods;
 import io.appium.java_client.AppiumBy;
 import io.appium.java_client.android.AndroidDriver;
 import org.openqa.selenium.By;
+import org.openqa.selenium.OutputType;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
+import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Duration;
+import utils.WaitUtils;
 
 /**
  * Menu_drawer – Reusable navigation helper for the HRMS side-drawer menu.
@@ -35,6 +41,9 @@ public class Menu_drawer {
 
     private final AndroidDriver driver;
     private final WebDriverWait wait;
+    private static final String DRAWER_ID = "com.orange.payroll:id/design_navigation_view";
+    private static final String MENU_TEXT_ID = "com.orange.payroll:id/design_menu_item_text";
+    private static final String BIRTHDAY_ANNIVERSARY_TEXT = "Birthday & Anniversary";
 
     // ── Hamburger button ────────────────────────────────────────────────────
     // content-desc changes between "Open" and "Close" depending on drawer state
@@ -104,21 +113,40 @@ public class Menu_drawer {
      * Opens the navigation drawer.
      * Safe to call even if the drawer is already open – checks first.
      */
-    public void clickMenu() {
+    public boolean clickMenu() {
         try {
-            // If drawer is already open the button says "Close navigation drawer"
-            boolean alreadyOpen = !driver
-                    .findElements(By.xpath(
-                        "//android.widget.ImageButton[@content-desc=\"Close navigation drawer\"]"))
-                    .isEmpty();
-            if (!alreadyOpen) {
-                wait.until(ExpectedConditions.elementToBeClickable(menuOpenBtn)).click();
+            if (!driver.findElements(By.id(DRAWER_ID)).isEmpty()
+                    && driver.findElement(By.id(DRAWER_ID)).isDisplayed()) {
+                return true;
             }
-            // Wait for the RecyclerView (nav menu list) to be visible
-            wait.until(ExpectedConditions.visibilityOfElementLocated(
-                    By.id("com.orange.payroll:id/design_navigation_view")));
+
+            java.util.List<WebElement> openButtons = driver.findElements(By.xpath(
+                    "//android.widget.ImageButton[contains(@content-desc, 'navigation drawer')]"));
+            if (openButtons.isEmpty()) {
+                openButtons = driver.findElements(By.xpath(
+                        "//android.widget.ImageButton[contains(@content-desc, 'drawer')]"));
+            }
+            if (openButtons.isEmpty()) {
+                openButtons = driver.findElements(By.xpath(
+                        "//android.widget.ImageButton[@content-desc='Open navigation drawer']"));
+            }
+
+            if (openButtons.isEmpty()) {
+                throw new IllegalStateException("Navigation drawer open control was not found.");
+            }
+
+            WebElement openButton = openButtons.stream()
+                    .filter(WebElement::isDisplayed)
+                    .findFirst()
+                    .orElse(openButtons.get(0));
+            wait.until(ExpectedConditions.elementToBeClickable(openButton)).click();
+            wait.until(ExpectedConditions.visibilityOfElementLocated(By.id(DRAWER_ID)));
+            return true;
         } catch (Exception e) {
-            System.out.println("⚠️  clickMenu failed: " + e.getMessage());
+            IllegalStateException failure =
+                    new IllegalStateException("Could not open the navigation drawer: " + e.getMessage(), e);
+            System.err.println("⚠️ " + failure.getMessage());
+            throw failure;
         }
     }
 
@@ -199,8 +227,17 @@ public class Menu_drawer {
 
     /** Canteen */
     public void goToCanteen() {
+
         clickMenu();
-        wait.until(ExpectedConditions.elementToBeClickable(navCanteen)).click();
+
+        WebElement canteenMenu = driver.findElement(
+                AppiumBy.androidUIAutomator(
+                        "new UiScrollable(new UiSelector().scrollable(true))" +
+                                ".scrollIntoView(new UiSelector().text(\"Canteen\"))"
+                )
+        );
+
+        wait.until(ExpectedConditions.elementToBeClickable(canteenMenu)).click();
     }
 
     // ════════════════════════════════════════════════════════════════════════
@@ -216,21 +253,142 @@ public class Menu_drawer {
 
     /** Birthday & Anniversary */
     public void goToBirthdayAnniversary() {
-        clickMenu();
-        clickByMenuText("Birthday & Anniversary");
+        if (!clickMenu()) {
+            throw new IllegalStateException("Birthday & Anniversary navigation stopped because the drawer did not open.");
+        }
+
+        By drawerMenuItem = By.xpath(
+                "//*[@resource-id='" + DRAWER_ID + "']" +
+                "//*[@resource-id='" + MENU_TEXT_ID +
+                "' and @text='" + BIRTHDAY_ANNIVERSARY_TEXT + "']");
+
+        try {
+            // Scope scrolling to the navigation drawer instead of any scrollable container on screen.
+            driver.findElement(AppiumBy.androidUIAutomator(
+                    "new UiScrollable(new UiSelector().resourceId(\"" + DRAWER_ID + "\"))" +
+                            ".scrollIntoView(new UiSelector().resourceId(\"" + MENU_TEXT_ID +
+                            "\").text(\"" + BIRTHDAY_ANNIVERSARY_TEXT + "\"))"));
+            logVisibleMenuItems();
+
+            WebElement birthdayAnniversaryMenu = wait.until(
+                    ExpectedConditions.visibilityOfElementLocated(drawerMenuItem));
+
+            String actualText = birthdayAnniversaryMenu.getText();
+            String actualResourceId = birthdayAnniversaryMenu.getAttribute("resource-id");
+            String actualClass = birthdayAnniversaryMenu.getAttribute("class");
+            System.out.println("Birthday & Anniversary resolved element: text='" + actualText +
+                    "', resource-id='" + actualResourceId + "', class='" + actualClass +
+                    "', bounds=" + birthdayAnniversaryMenu.getRect());
+
+            if (!BIRTHDAY_ANNIVERSARY_TEXT.equals(actualText)
+                    || !MENU_TEXT_ID.equals(actualResourceId)) {
+                throw new IllegalStateException(
+                        "Resolved drawer item did not match '" + BIRTHDAY_ANNIVERSARY_TEXT +
+                                "' / " + MENU_TEXT_ID);
+            }
+
+            wait.until(ExpectedConditions.elementToBeClickable(birthdayAnniversaryMenu)).click();
+        } catch (Exception e) {
+            IllegalStateException failure = new IllegalStateException(
+                    "Could not reliably navigate to Birthday & Anniversary: " + e.getMessage(), e);
+            System.err.println("⚠️ " + failure.getMessage());
+            throw failure;
+        }
     }
 
+    /**
+     * Returns the app to a known dashboard state after a test. Drawer state is closed first,
+     * then Android back is used only a bounded number of times to leave nested screens.
+     */
+    public void resetToKnownState() {
+        try {
+            if (!driver.findElements(By.id(DRAWER_ID)).isEmpty()) {
+                driver.navigate().back();
+                WaitUtils.sleep(300);
+            }
+
+            for (int i = 0; i < 3 && !isKnownDashboardState(); i++) {
+                driver.navigate().back();
+                WaitUtils.sleep(500);
+            }
+
+            if (!isKnownDashboardState()) {
+                System.err.println("⚠️ Could not verify dashboard state after reset.");
+            }
+        } catch (Exception e) {
+            System.err.println("⚠️ Reset to known state failed: " + e.getMessage());
+        }
+    }
+
+    private boolean isKnownDashboardState() {
+        return !driver.findElements(By.xpath(
+                "//android.widget.TextView[@text='Dashboard']")).isEmpty()
+                || !driver.findElements(By.id("com.orange.payroll:id/nav_home")).isEmpty();
+    }
+
+    private void logVisibleMenuItems() {
+        try {
+            Path debugDirectory = Path.of("target", "menu-debug");
+            Files.createDirectories(debugDirectory);
+            Files.writeString(debugDirectory.resolve("birthday-page-source.xml"),
+                    driver.getPageSource(), StandardCharsets.UTF_8);
+
+            File screenshot = driver.getScreenshotAs(OutputType.FILE);
+            Files.copy(screenshot.toPath(), debugDirectory.resolve("birthday-before-click.png"),
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+
+            java.util.List<WebElement> menuItems =
+                    driver.findElements(By.xpath("//*[@resource-id='" + MENU_TEXT_ID + "']"));
+            System.out.println("Visible drawer menu items:");
+            java.util.List<WebElement> drawerMenuItems =
+                    driver.findElements(By.xpath(
+                            "//*[@resource-id='" + DRAWER_ID + "']" +
+                                    "//*[@resource-id='" + MENU_TEXT_ID + "']"));
+            for (WebElement item : menuItems) {
+                if (item.isDisplayed()) {
+                    boolean insideDrawer = drawerMenuItems.stream()
+                            .anyMatch(drawerItem -> item.getText().equals(drawerItem.getText()));
+                    System.out.println("  text='" + item.getText() +
+                            "', bounds=" + item.getRect() +
+                            ", inside drawer=" + insideDrawer);
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("⚠️ Menu diagnostics failed: " + e.getMessage());
+        }
+    }
     /** Holiday */
     public void goToHoliday() {
         clickMenu();
-        clickByMenuText("Holiday");
+        WebElement HolidayMenu = driver.findElement(
+                AppiumBy.androidUIAutomator(
+                        "new UiScrollable(new UiSelector().scrollable(true))" +
+                                ".scrollIntoView(new UiSelector().text(\"Holidays\"))"
+                )
+        );
+
+        wait.until(ExpectedConditions.elementToBeClickable(HolidayMenu)).click();
+
+
     }
 
     /** Ticket Application */
     public void goToTicketApplication() {
         clickMenu();
-        clickByMenuText("Ticket Application");
+        WebElement TicketApplicationMenu = driver.findElement(
+                AppiumBy.androidUIAutomator(
+                        "new UiScrollable(new UiSelector().scrollable(true))" +
+                                ".scrollIntoView(new UiSelector().text(\"Ticket Application\"))"
+                )
+        );
+
+        wait.until(ExpectedConditions.elementToBeClickable(TicketApplicationMenu)).click();
     }
+
+
+
+
+
 
     /** Survey */
     public void goToSurvey() {

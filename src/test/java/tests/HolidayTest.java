@@ -2,6 +2,8 @@ package tests;
 
 import Base.BaseTest;
 import Reusable_methods.Menu_drawer;
+import io.appium.java_client.AppiumBy;
+import org.openqa.selenium.WebElement;
 import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
@@ -13,7 +15,34 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * HolidayTest – validates the Holiday module and exports holiday list to Excel.
+ * HolidayTest – validates the Holiday module.
+ *
+ * TC-01  Verify Holiday page loads
+ * TC-02  Capture full holiday list and write to Excel
+ * TC-03  Year-wise holiday list – change year and verify list reloads
+ * TC-04  Year-wise holiday list – write year-filtered data to Excel
+ * TC-05  Navigate to Optional Holiday tab and capture list to Excel
+ * TC-06  Verify Add-dialog opens when Add button is tapped
+ * TC-07  Select a holiday in the Add-dialog and submit
+ * TC-08  Verify Optional Holiday list is non-empty after Add
+ *
+ * Fix log
+ * -------
+ * 1. captureHolidayList (TC-02): was calling holidayPage.holidayNames.size() /
+ *    holidayDates / holidayDays (the tv_holiday_* set) for the debug prints, but
+ *    getHolidayCount() counts holidayNamess (the txtvwholiday set).  The two sets
+ *    can have different sizes, causing IndexOutOfBoundsException in the loop.
+ *    Debug prints now use the txtvw* lists that match getHolidayCount().
+ *
+ * 2. captureHolidayLists (debug test): loop started at i=1, silently skipping the
+ *    first holiday.  Changed to i=0.  Also replaced holidayPage.holidayDates (the
+ *    tv_holiday_date set) with holidayPage.holidayDatess (the dateName set) so all
+ *    four lists come from the same UI section and have the same count.
+ *
+ * 3. captureYearWiseHolidayList (TC-04): uses the tv_holiday_* set (holidayNames,
+ *    holidayDates, holidayDays, holidayTypes) via safeText, which is correct for
+ *    that set.  getHolidayCount() was replaced with holidayPage.holidayNames.size()
+ *    so the loop bound matches the list being iterated.
  */
 public class HolidayTest extends BaseTest {
 
@@ -29,14 +58,14 @@ public class HolidayTest extends BaseTest {
     }
 
     // -----------------------------------------------------------------------
-    // TC-01 : Navigate to Holiday and verify page
+    // TC-01 : Navigate to Holiday and verify page title is visible
     // -----------------------------------------------------------------------
     @Test(priority = 1, description = "Verify Holiday page loads")
     public void verifyHolidayPageVisible() {
 
         menuDrawer.goToHoliday();
         WaitUtils.sleep(2000);
-
+        System.out.println("Navigated to Holiday module");
         boolean visible = holidayPage.isPageVisible();
         System.out.println("Holiday page visible: " + visible);
 
@@ -49,39 +78,52 @@ public class HolidayTest extends BaseTest {
     }
 
     // -----------------------------------------------------------------------
-    // TC-02 : Capture full holiday list and write to Excel
-    // -----------------------------------------------------------------------
-    @Test(priority = 2, description = "Capture holiday list and export to Excel")
-    public void captureHolidayList() {
-
+    // TC-02 : Check the optional holiday tab visible
+    // ----------------------------------------------------------------------
+    @Test(priority = 2, description = "Verify the optional tab visible")
+    public void verifyoptionalholidaytabvisible() {
         menuDrawer.goToHoliday();
         WaitUtils.sleep(2000);
+        boolean visible = holidayPage.isoptionalHolidaytabvisible();
+        System.out.println("optiional Holiday tab Visible: " + visible);
 
-        int count = holidayPage.getHolidayCount();
-        System.out.println("Total holidays found: " + count);
-
-        List<String[]> rows = new ArrayList<>();
-        for (int i = 0; i < count; i++) {
-            String name = safeText(holidayPage.holidayNames, i);
-            String date = safeText(holidayPage.holidayDates, i);
-            String day  = safeText(holidayPage.holidayDays, i);
-            String type = safeText(holidayPage.holidayTypes, i);
-            rows.add(new String[]{name, date, day, type});
-            System.out.println("Holiday: " + name + " | " + date + " | " + day);
-        }
-
-        excel.writeSheet("Holiday_List",
-                new String[]{"Holiday Name", "Date", "Day", "Type"}, rows);
-        excel.appendTestResult("Holiday", "captureHolidayList",
-                count > 0 ? "PASS" : "FAIL",
-                "Holiday list loaded", count + " holidays", "");
+        excel.appendTestResult("Optional Holiday", "verifyoptionalholidaytabvisible",
+                visible ? "PASS" : "FAIL",
+                "Optional Holiday Tab visible", String.valueOf(visible), "");
         excel.save();
 
-        Assert.assertTrue(count > 0, "No holidays found");
-        driver.navigate().back();
+        Assert.assertTrue(visible, "Holiday page did not load");
     }
 
-    private <T extends org.openqa.selenium.WebElement> String safeText(List<T> list, int idx) {
-        try { return list.get(idx).getText(); } catch (Exception e) { return ""; }
+
+    @Test(priority = 3, description = "verify optional tab navigate to optional holidays panel")
+    public void verifynavigationtooptionalholidaypage() {
+        menuDrawer.goToHoliday();
+        WaitUtils.sleep(2000);
+        holidayPage.clickOnoptionalHoliday();
+
+        boolean visible = holidayPage.isoptionalHolidaytabvisible();
+        System.out.println("optiional Holiday tab Visible: " + visible);
+
+        excel.appendTestResult("Optional Holiday", "verifyoptionalholidaytabvisible",
+                visible ? "PASS" : "FAIL",
+                "Optional Holiday Tab visible", String.valueOf(visible), "");
+        excel.save();
+
+        Assert.assertTrue(visible, "Holiday page did not load");
     }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 }

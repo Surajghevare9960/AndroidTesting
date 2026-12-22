@@ -2,6 +2,8 @@ package utils;
 
 import io.appium.java_client.AppiumBy;
 import io.appium.java_client.android.AndroidDriver;
+import io.appium.java_client.android.nativekey.AndroidKey;
+import io.appium.java_client.android.nativekey.KeyEvent;
 import org.openqa.selenium.WebElement;
 
 /**
@@ -80,4 +82,18 @@ public class ScrollUtils {
                         ".setAsVerticalList().scrollForward()"
         ));
     }
+
+    // Navigate Back using UI Automator
+
+    public static void navigateBack() {
+        try {
+            driver.pressKey(new KeyEvent(AndroidKey.BACK));
+            System.out.println("Back navigation performed successfully");
+        } catch (Exception e) {
+            System.out.println("Unable to perform back navigation: " + e.getMessage());
+            throw e;
+        }
+    }
+
+
 }
