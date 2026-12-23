@@ -22,6 +22,37 @@ public class ExcelUtils {
     private static Workbook workbook;
     private static Sheet sheet;
 
+    /** Reads a sheet as formatted cell strings without changing the current report workbook. */
+    public static List<String[]> readSheetRows(String path, String sheetName) {
+        File file = new File(path);
+        if (!file.isAbsolute()) file = new File(System.getProperty("user.dir"), path);
+        List<String[]> rows = new java.util.ArrayList<>();
+        DataFormatter formatter = new DataFormatter();
+        try (FileInputStream input = new FileInputStream(file);
+             Workbook source = WorkbookFactory.create(input)) {
+            Sheet sourceSheet = source.getSheet(sheetName);
+            if (sourceSheet == null) throw new IllegalArgumentException("Sheet not found: " + sheetName);
+            int first = sourceSheet.getFirstRowNum();
+            int last = sourceSheet.getLastRowNum();
+            for (int rowIndex = first; rowIndex <= last; rowIndex++) {
+                Row row = sourceSheet.getRow(rowIndex);
+                if (row == null) {
+                    rows.add(new String[0]);
+                    continue;
+                }
+                int cellCount = Math.max(0, row.getLastCellNum());
+                String[] values = new String[cellCount];
+                for (int column = 0; column < cellCount; column++) {
+                    values[column] = formatter.formatCellValue(row.getCell(column)).trim();
+                }
+                rows.add(values);
+            }
+            return rows;
+        } catch (IOException e) {
+            throw new IllegalStateException("Unable to read Excel sheet from " + file.getAbsolutePath(), e);
+        }
+    }
+
     public ExcelUtils(String filePath) {
         this.filePath = filePath;
         // Load existing workbook or create new

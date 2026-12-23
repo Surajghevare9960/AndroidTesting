@@ -1,75 +1,122 @@
 package tests;
 
 import Base.BaseTest;
-import Reusable_methods.Menu_drawer;
+import org.openqa.selenium.WebElement;
 import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 import pages.SurveyPage;
-import utils.ExcelUtils;
-import utils.WaitUtils;
 
-import java.util.ArrayList;
-import java.util.List;
-
-/**
- * SurveyTest – validates the Survey module.
- */
+/** Separate checks for Survey navigation and response submission. */
 public class SurveyTest extends BaseTest {
-
-    private Menu_drawer menuDrawer;
-    private SurveyPage  surveyPage;
-    private ExcelUtils  excel;
+    private SurveyPage surveyPage;
 
     @BeforeMethod
-    public void initPages() {
-        menuDrawer = new Menu_drawer(driver);
+    public void createPage() {
         surveyPage = new SurveyPage(driver);
-        excel      = new ExcelUtils(utils.ConfigReader.get("excel.output.path"));
     }
 
-    @Test(priority = 1, description = "Verify Survey page loads")
-    public void verifySurveyPageVisible() {
-
-        menuDrawer.goToSurvey();
-        WaitUtils.sleep(2000);
-
-        boolean visible = surveyPage.isPageVisible();
-        excel.appendTestResult("Survey", "verifySurveyPageVisible",
-                visible ? "PASS" : "FAIL",
-                "Page title visible", String.valueOf(visible), "");
-        excel.save();
-
-        Assert.assertTrue(visible, "Survey page did not load");
+    @Test(priority = 1, description = "Navigate to Survey page")
+    public void verifySurveyPageNavigation() {
+        surveyPage.openSurveyList();
+        Assert.assertTrue(surveyPage.isSurveyPageVisible(), "Survey page did not open");
     }
 
-    @Test(priority = 2, description = "Capture survey list")
-    public void captureSurveyList() {
+    @Test(priority = 2, description = "Verify survey applications are displayed")
+    public void verifySurveyApplicationsVisible() {
+        surveyPage.openSurveyList();
+        Assert.assertTrue(surveyPage.getSurveyCount() > 0, "No survey applications are displayed");
+    }
 
-        menuDrawer.goToSurvey();
-        WaitUtils.sleep(2000);
+    @Test(priority = 3, description = "Verify first survey title")
+    public void verifyFirstSurveyTitleVisible() {
+        surveyPage.openSurveyList();
+        Assert.assertTrue(surveyPage.getSurveyCount() > 0, "No survey applications are displayed");
+        Assert.assertFalse(surveyPage.surveyTitles.get(0).getText().isBlank(), "First survey title is blank");
+    }
 
-        int count = surveyPage.getSurveyCount();
-        List<String[]> rows = new ArrayList<>();
+    @Test(priority = 4, description = "Verify survey valid till date")
+    public void verifyValidTillDateVisible() {
+        surveyPage.openSurveyList();
+        Assert.assertTrue(surveyPage.isValidTillDateVisible(), "Survey valid till date is not visible");
+        System.out.println("First survey is valid till: " + surveyPage.getFirstValidTillDate());
+    }
 
-        for (int i = 0; i < count; i++) {
-            String title   = safeText(surveyPage.surveyTitles, i);
-            String status  = safeText(surveyPage.surveyStatuses, i);
-            String dueDate = safeText(surveyPage.surveyDueDates, i);
-            rows.add(new String[]{title, status, dueDate});
-            System.out.println("Survey: " + title + " | " + status);
+    @Test(priority = 5, description = "Open the first survey questions")
+    public void verifyFirstSurveyQuestionsOpen() {
+        surveyPage.openSurveyList();
+        surveyPage.openFirstSurvey();
+        Assert.assertTrue(surveyPage.isQuestionsPageVisible(), "Questions page did not open");
+    }
+
+    @Test(priority = 6, description = "Navigate back from questions to surveys")
+    public void verifyNavigateBackFromQuestions() {
+        surveyPage.openSurveyList();
+        surveyPage.openFirstSurvey();
+        surveyPage.navigateBackToSurveyList();
+        Assert.assertTrue(surveyPage.isSurveyPageVisible(), "Did not return to Survey page");
+    }
+
+    @Test(priority = 7, description = "Blank survey shows required answers message")
+    public void verifyBlankSurveyValidation() {
+        surveyPage.openSurveyList();
+        surveyPage.openFirstSurvey();
+        surveyPage.submitBlankSurvey();
+        String message = surveyPage.getValidationMessage();
+        System.out.println("Blank submission message : " + message);
+        Assert.assertTrue(surveyPage.hasMessage(message, "Fill up all answers!"),
+                "Expected blank answer validation, got: " + message);
+        surveyPage.navigateBackToSurveyList();
+    }
+
+    @Test(priority = 8, description = "Select checkbox answer") // Need to check this loop also
+    public void verifyCheckboxQuestionCanBeAnswered() {
+        surveyPage.openSurveyList();
+        surveyPage.openFirstSurvey();
+        try {
+            if (surveyPage.checkBoxAnswers.isEmpty()) {
+                System.out.println("No checkbox answer on this survey; skipping checkbox selection.");
+                return;
+            }
+            Assert.assertTrue(surveyPage.selectFirstCheckboxAnswer(),
+                    "Checkbox was not checked after clicking");
+        } finally {
+            surveyPage.navigateBackToSurveyList();
         }
 
-        excel.writeSheet("Survey_List",
-                new String[]{"Survey Title", "Status", "Due Date"}, rows);
-        excel.appendTestResult("Survey", "captureSurveyList",
-                "PASS", "List loaded", count + " surveys", "");
-        excel.save();
-
-        driver.navigate().back();
     }
 
-    private <T extends org.openqa.selenium.WebElement> String safeText(List<T> list, int idx) {
-        try { return list.get(idx).getText(); } catch (Exception e) { return ""; }
+    @Test(priority = 9, description = "Answer radio and text questions") // Need to check this loop
+    public void verifyRadioAndTextQuestionsCanBeAnswered() {
+        surveyPage.openSurveyList();
+        surveyPage.openFirstSurvey();
+        boolean hasRadioAnswers = !surveyPage.radioAnswers.isEmpty();
+        boolean hasTextAnswers = !surveyPage.textAnswers.isEmpty();
+        if (!hasRadioAnswers && !hasTextAnswers) {
+            System.out.println("No radio or text answers on this survey; skipping both.");
+            return;
+        }
+        surveyPage.selectRadioAnswers();
+        surveyPage.enterTextAnswer("I want to support the blood donation camp.");
+        if (hasRadioAnswers) {
+            Assert.assertTrue(surveyPage.radioAnswers.stream().anyMatch(WebElement::isSelected),
+                    "No radio answer was selected");
+        }
+        if (hasTextAnswers) {
+            Assert.assertEquals(surveyPage.textAnswers.get(0).getText(),
+                    "I want to support the blood donation camp.");
+        }
+        surveyPage.navigateBackToSurveyList();
+    }
+
+    @Test(priority = 10, description = "Answer all questions and submit successfully")
+    public void verifyCompletedSurveySubmission() {
+        surveyPage.openSurveyList();
+        surveyPage.openFirstSurvey();
+        surveyPage.answerAllQuestions();
+        surveyPage.submitSurvey();
+        Assert.assertTrue(surveyPage.isSurveyPageVisible(), "Did not return to Survey page");
+        //surveyPage.clickMessageOk();
+        //surveyPage.navigateBackToSurveyList();
     }
 }

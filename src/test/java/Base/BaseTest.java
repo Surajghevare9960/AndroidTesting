@@ -1,7 +1,10 @@
 package Base;
 
+import Reusable_methods.ExcelLoginData;
 import io.appium.java_client.android.AndroidDriver;
 import io.qameta.allure.Allure;
+import listeners.ExtentReportListener;
+import listeners.MultiUserSuiteListener;
 import org.openqa.selenium.OutputType;
 import org.openqa.selenium.TakesScreenshot;
 import org.openqa.selenium.remote.DesiredCapabilities;
@@ -15,114 +18,83 @@ import java.io.ByteArrayInputStream;
 import java.net.URL;
 import java.time.Duration;
 
-/**
- * BaseTest – single driver instance shared across all test classes.
- * Wires Allure screenshot-on-failure and ExtentReport logging.
- */
+/** Shared Appium lifecycle. One clean login session is established per Excel row. */
 public class BaseTest {
-
     public static AndroidDriver driver;
     public static WebDriverWait wait;
-    private static boolean sessionStarted = false;
+    private static boolean sessionStarted;
 
-    // -----------------------------------------------------------------------
-    // Suite setup – runs once across all <test> groups via static guard
-    // -----------------------------------------------------------------------
     @BeforeSuite(alwaysRun = true)
     public synchronized void setup() throws Exception {
-        if (sessionStarted && driver != null) {
-            System.out.println("✅ Reusing existing session.");
-            return;
+        if (!sessionStarted || driver == null) {
+            DesiredCapabilities caps = new DesiredCapabilities();
+            caps.setCapability("platformName", "Android");
+            caps.setCapability("appium:automationName", "UiAutomator2");
+            caps.setCapability("appium:deviceName", "JFJVZ5P7O7ORCQIR");
+            caps.setCapability("appium:udid", "JFJVZ5P7O7ORCQIR");
+            caps.setCapability("appium:appPackage", "com.orange.payroll");
+            caps.setCapability("appium:appActivity", "com.orange.payroll.Activity.SplashActivity");
+            caps.setCapability("appium:noReset", true);
+            caps.setCapability("appium:uiautomator2ServerInstallTimeout", 120000);
+            String appiumUrl = utils.ConfigReader.get("appiumUrl");
+            driver = new AndroidDriver(new URL(appiumUrl), caps);
+            wait = new WebDriverWait(driver, Duration.ofSeconds(30));
+            sessionStarted = true;
+            System.out.println("Appium driver started: " + appiumUrl);
+        } else {
+            System.out.println("Reusing Appium driver for the next Excel login.");
         }
 
-        DesiredCapabilities caps = new DesiredCapabilities();
-        caps.setCapability("platformName",          "Android");
-        caps.setCapability("appium:automationName", "UiAutomator2");
-        caps.setCapability("appium:deviceName",     "JFJVZ5P7O7ORCQIR");
-        caps.setCapability("appium:udid",           "JFJVZ5P7O7ORCQIR");
-        // new addition appium device name
-       // caps.setCapability("appium:deviceName", "CPH2889");
-        //caps.setCapability("appium:udid", "adb-JFJVZ5P7O7ORCQIR-rOpBAy._adb-tls-connect._tcp");
-
-
-
-        caps.setCapability("appium:appPackage",     "com.orange.payroll");
-       caps.setCapability("appium:appActivity",    "com.orange.payroll.Activity.SplashActivity");
-        caps.setCapability("appium:noReset",        true);
-
-        // wirelessly added the device
-        // Increase APK installation timeout
-        caps.setCapability("appium:uiautomator2ServerInstallTimeout", 120000);
-
-
-
-
-
-
-        //DesiredCapabilities caps = new DesiredCapabilities();
-
-        //caps.setCapability("platformName", "Android");
-       // caps.setCapability("appium:automationName", "UiAutomator2");
-
-       // caps.setCapability("appium:deviceName", "Android Emulator");
-       // caps.setCapability("appium:udid", "emulator-5554");
-
-       // caps.setCapability("appium:appPackage", "com.orange.payroll");
-        //caps.setCapability("appium:appActivity", "com.orange.payroll.Activity.SplashActivity");
-
-       // caps.setCapability("appium:noReset", true);
-
-
-
-        String appiumUrl = utils.ConfigReader.get("appiumUrl");
-        driver = new AndroidDriver(new URL(appiumUrl), caps);
-        wait   = new WebDriverWait(driver, Duration.ofSeconds(30));
-        sessionStarted = true;
-
-        System.out.println("✅ Driver initialised → " + appiumUrl);
+        int userNumber = Integer.parseInt(MultiUserSuiteListener.getActiveUserIndex());
+        Object[] user = ExcelLoginData.getUsers(userNumber)[0];
+        ExtentReportListener.setRunIdentity((String) user[0], (String) user[3], (String) user[1]);
+        try {
+            if (new pages.LoginPage(driver).isAuthenticated()) {
+                if (!ExcelLoginData.logoutAndVerify(driver)) {
+                    throw new IllegalStateException("Could not clear the previous app session before login");
+                }
+            }
+            ExcelLoginData.login(driver, (String) user[0], (String) user[1], (String) user[2]);
+            ExtentReportListener.logRunStatus("Login successful");
+        } catch (Exception e) {
+            ExtentReportListener.logRunStatus("Login failed: " + e.getMessage());
+            throw e;
+        }
     }
 
-    // -----------------------------------------------------------------------
-    // After each test – attach screenshot to Allure on failure
-    // -----------------------------------------------------------------------
     @AfterMethod
     public void captureScreenshotOnFailure(ITestResult result) {
         if (result.getStatus() == ITestResult.FAILURE && driver != null) {
             try {
-                byte[] screenshot = ((TakesScreenshot) driver)
-                        .getScreenshotAs(OutputType.BYTES);
-                // Attach to Allure report
-                Allure.addAttachment(
-                        "Screenshot – " + result.getMethod().getMethodName(),
-                        "image/png",
-                        new ByteArrayInputStream(screenshot),
-                        "png"
-                );
-                System.out.println("📸 Screenshot attached to Allure for: "
-                        + result.getMethod().getMethodName());
+                byte[] screenshot = ((TakesScreenshot) driver).getScreenshotAs(OutputType.BYTES);
+                Allure.addAttachment("Screenshot - " + result.getMethod().getMethodName(),
+                        "image/png", new ByteArrayInputStream(screenshot), "png");
             } catch (Exception e) {
-                System.err.println("⚠️  Screenshot failed: " + e.getMessage());
+                System.err.println("Screenshot failed: " + e.getMessage());
             }
         }
     }
 
-    // -----------------------------------------------------------------------
-    // Suite teardown  –  sign out first, then close driver
-    // -----------------------------------------------------------------------
-    @AfterSuite
+    @AfterSuite(alwaysRun = true)
     public void tearDown() {
-        if (driver != null) {
-            try {
-                // Sign out via Menu_drawer → confirms the popup automatically
-                Reusable_methods.Menu_drawer menuDrawer =
-                        new Reusable_methods.Menu_drawer(driver);
-                menuDrawer.signOutAndConfirm();
-            } catch (Exception e) {
-                System.err.println("⚠️  Sign-out during tearDown failed: " + e.getMessage());
-            } finally {
-                driver.quit();
-                System.out.println("✅ Driver closed.");
-            }
+        if (driver == null) return;
+        boolean loggedOut = false;
+        try {
+            loggedOut = ExcelLoginData.logoutAndVerify(driver);
+            ExtentReportListener.logRunStatus(loggedOut ? "Logout successful" : "Logout verification failed");
+            if (!loggedOut) throw new IllegalStateException("App did not return to login screen after logout");
+        } catch (Exception e) {
+            ExtentReportListener.logRunStatus("Logout failed: " + e.getMessage());
+            System.err.println("Sign-out failed: " + e.getMessage());
+        }
+
+        int runNumber = Integer.parseInt(MultiUserSuiteListener.getActiveRunNumber());
+        int runCount = Integer.parseInt(MultiUserSuiteListener.getActiveRunCount());
+        if (!loggedOut || runNumber == runCount) {
+            driver.quit();
+            driver = null;
+            sessionStarted = false;
+            System.out.println("Appium driver closed after final Excel login.");
         }
     }
 }

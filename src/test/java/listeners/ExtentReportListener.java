@@ -24,6 +24,8 @@ public class ExtentReportListener implements ITestListener {
     private static ExtentReports extent;
     // ThreadLocal so parallel tests each get their own ExtentTest node
     private static final ThreadLocal<ExtentTest> testNode = new ThreadLocal<>();
+    private static volatile String runIdentity = "User: unknown | Company: unknown";
+    private static volatile ExtentTest runNode;
 
     // -----------------------------------------------------------------------
     // Suite start – create the reporter once
@@ -65,6 +67,7 @@ public class ExtentReportListener implements ITestListener {
                 + " → " + result.getMethod().getMethodName();
         ExtentTest test = extent.createTest(testName,
                 result.getMethod().getDescription());
+        test.assignCategory(runIdentity);
         testNode.set(test);
     }
 
@@ -121,5 +124,20 @@ public class ExtentReportListener implements ITestListener {
     public static void logFail(String message) {
         ExtentTest t = testNode.get();
         if (t != null) t.log(Status.FAIL, message);
+    }
+
+    public static void setRunIdentity(String server, String company, String username) {
+        if (extent == null) new ExtentReportListener().onStart(null);
+        runIdentity = "Server: " + server + " | Company: " + company + " | User: " + username;
+        if (extent != null) {
+            runNode = extent.createTest("Login cycle - " + runIdentity);
+            runNode.assignCategory("Login lifecycle");
+        }
+    }
+
+    public static void logRunStatus(String message) {
+        ExtentTest node = runNode;
+        if (node != null) node.log(message.toLowerCase().contains("failed") ? Status.FAIL : Status.INFO, message);
+        System.out.println("[" + runIdentity + "] " + message);
     }
 }

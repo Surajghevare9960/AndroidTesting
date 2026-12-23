@@ -15,6 +15,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.List;
 import utils.WaitUtils;
 
 /**
@@ -115,32 +116,21 @@ public class Menu_drawer {
      */
     public boolean clickMenu() {
         try {
-            if (!driver.findElements(By.id(DRAWER_ID)).isEmpty()
-                    && driver.findElement(By.id(DRAWER_ID)).isDisplayed()) {
+            if (isDrawerOpen()) {
                 return true;
             }
 
-            java.util.List<WebElement> openButtons = driver.findElements(By.xpath(
-                    "//android.widget.ImageButton[contains(@content-desc, 'navigation drawer')]"));
-            if (openButtons.isEmpty()) {
-                openButtons = driver.findElements(By.xpath(
-                        "//android.widget.ImageButton[contains(@content-desc, 'drawer')]"));
+            By openButton = By.xpath("//android.widget.ImageButton[@content-desc='Open navigation drawer']");
+            if (driver.findElements(openButton).isEmpty()) {
+                // Some app states expose the same drawer control without its accessibility label.
+                openButton = By.xpath("//*[@resource-id='com.orange.payroll:id/toolbar']//android.widget.ImageButton");
             }
-            if (openButtons.isEmpty()) {
-                openButtons = driver.findElements(By.xpath(
-                        "//android.widget.ImageButton[@content-desc='Open navigation drawer']"));
-            }
-
-            if (openButtons.isEmpty()) {
+            if (driver.findElements(openButton).isEmpty()) {
                 throw new IllegalStateException("Navigation drawer open control was not found.");
             }
 
-            WebElement openButton = openButtons.stream()
-                    .filter(WebElement::isDisplayed)
-                    .findFirst()
-                    .orElse(openButtons.get(0));
             wait.until(ExpectedConditions.elementToBeClickable(openButton)).click();
-            wait.until(ExpectedConditions.visibilityOfElementLocated(By.id(DRAWER_ID)));
+            wait.until(d -> isDrawerOpen());
             return true;
         } catch (Exception e) {
             IllegalStateException failure =
@@ -156,88 +146,65 @@ public class Menu_drawer {
 
     /** Dashboard */
     public void goToDashboard() {
-        clickMenu();
-        wait.until(ExpectedConditions.elementToBeClickable(navDashboard)).click();
+        navigateToResourceId("nav_home", "Dashboard");
     }
 
     /** Field Visit */
     public void goToFieldVisit() {
-        clickMenu();
-        wait.until(ExpectedConditions.elementToBeClickable(navFieldVisit)).click();
+        navigateToResourceId("nav_field_visit", "Field Visit");
     }
 
     /** Clocking (resource-id: nav_geofence) */
     public void goToClocking() {
-        clickMenu();
-        wait.until(ExpectedConditions.elementToBeClickable(navClocking)).click();
+        navigateToResourceId("nav_geofence", "Clocking");
 
     }
 
     /** Attendance (resource-id: nav_attendancerecod) */
     public void goToAttendance() {
-        clickMenu();
-        wait.until(ExpectedConditions.elementToBeClickable(navAttendance)).click();
-        click(navAttendance, "Attendance");
+        navigateToResourceId("nav_attendancerecod", "Attendance");
     }
 
     /** Leaves */
     public void goToLeaves() {
-        clickMenu();
-        wait.until(ExpectedConditions.elementToBeClickable(navLeaves)).click();
-        //click(navLeaves, "Leaves");
+        navigateToResourceId("nav_leaves", "Leaves");
     }
 
     /** Approvals */
     public void goToApprovals() {
-        clickMenu();
-        wait.until(ExpectedConditions.elementToBeClickable(navApprovals)).click();
+        navigateToResourceId("nav_approvals", "Approvals");
     }
 
     /** Change Request */
     public void goToChangeRequest() {
-        clickMenu();
-        wait.until(ExpectedConditions.elementToBeClickable(navChangeRequest)).click();
+        navigateToResourceId("nav_changerequest", "Change Request");
 
     }
 
     /** Travel */
     public void goToTravel() {
-        clickMenu();
-        wait.until(ExpectedConditions.elementToBeClickable(navTravel)).click();
+        navigateToResourceId("nav_travel", "Travel");
     }
 
     /** Salary */
     public void goToSalary() {
-        clickMenu();
-        wait.until(ExpectedConditions.elementToBeClickable(navSalary)).click();
+        navigateToResourceId("nav_salary", "Salary");
     }
 
 
     /** Photo Gallery (resource-id: nav_Gallery) */
     public void goToPhotoGallery() {
-        clickMenu();
-        wait.until(ExpectedConditions.elementToBeClickable(navPhotoGallery)).click();
+        navigateToResourceId("nav_Gallery", "Photo Gallery");
     }
 
     /** Grievance */
     public void goToGrievance() {
-        clickMenu();
-        wait.until(ExpectedConditions.elementToBeClickable(navGrievance)).click();
+        navigateToResourceId("nav_grievance", "Grievance");
     }
 
     /** Canteen */
     public void goToCanteen() {
-
-        clickMenu();
-
-        WebElement canteenMenu = driver.findElement(
-                AppiumBy.androidUIAutomator(
-                        "new UiScrollable(new UiSelector().scrollable(true))" +
-                                ".scrollIntoView(new UiSelector().text(\"Canteen\"))"
-                )
-        );
-
-        wait.until(ExpectedConditions.elementToBeClickable(canteenMenu)).click();
+        navigateToMenuText("Canteen");
     }
 
     // ════════════════════════════════════════════════════════════════════════
@@ -247,8 +214,7 @@ public class Menu_drawer {
 
     /** CRM */
     public void goToCRM() {
-        clickMenu();
-        clickByMenuText("CRM");
+        navigateToMenuText("CRM");
     }
 
     /** Birthday & Anniversary */
@@ -359,30 +325,12 @@ public class Menu_drawer {
     }
     /** Holiday */
     public void goToHoliday() {
-        clickMenu();
-        WebElement HolidayMenu = driver.findElement(
-                AppiumBy.androidUIAutomator(
-                        "new UiScrollable(new UiSelector().scrollable(true))" +
-                                ".scrollIntoView(new UiSelector().text(\"Holidays\"))"
-                )
-        );
-
-        wait.until(ExpectedConditions.elementToBeClickable(HolidayMenu)).click();
-
-
+        navigateToMenuText("Holidays");
     }
 
     /** Ticket Application */
     public void goToTicketApplication() {
-        clickMenu();
-        WebElement TicketApplicationMenu = driver.findElement(
-                AppiumBy.androidUIAutomator(
-                        "new UiScrollable(new UiSelector().scrollable(true))" +
-                                ".scrollIntoView(new UiSelector().text(\"Ticket Application\"))"
-                )
-        );
-
-        wait.until(ExpectedConditions.elementToBeClickable(TicketApplicationMenu)).click();
+        navigateToMenuText("Ticket Application");
     }
 
 
@@ -392,38 +340,32 @@ public class Menu_drawer {
 
     /** Survey */
     public void goToSurvey() {
-        clickMenu();
-        clickByMenuText("Survey");
+        navigateToMenuText("Survey");
     }
 
     /** Policy & Documents */
     public void goToPolicyDocuments() {
-        clickMenu();
-        clickByMenuText("Policy & Documents");
+        navigateToMenuText("Policy & Document");
     }
 
     /** Claim */
     public void goToClaim() {
-        clickMenu();
-        clickByMenuText("Claim");
+        navigateToMenuText("Claim");
     }
 
     /** My Team Attendance */
     public void goToMyTeamAttendance() {
-        clickMenu();
-        clickByMenuText("My Team Attendance");
+        navigateToMenuText("My Team Attendance");
     }
 
     /** Exit Application */
     public void goToExitApplication() {
-        clickMenu();
-        clickByMenuText("Exit Application");
+        navigateToMenuText("Exit Application");
     }
 
     /** Settings */
     public void goToSettings() {
-        clickMenu();
-        clickByMenuText("Settings");
+        navigateToMenuText("Settings");
     }
 
     /** My Profile (header area in drawer) */
@@ -431,7 +373,9 @@ public class Menu_drawer {
         clickMenu();
         // Profile pic in drawer header
         try {
-            wait.until(ExpectedConditions.elementToBeClickable(By.id("com.orange.payroll:id/profilePic"))).click();
+            By profileInDrawer = By.xpath("//*[@resource-id='" + DRAWER_ID
+                    + "']//*[@resource-id='com.orange.payroll:id/profilePic']");
+            wait.until(ExpectedConditions.elementToBeClickable(profileInDrawer)).click();
         } catch (Exception e) {
             System.out.println("⚠️  My Profile click failed: " + e.getMessage());
         }
@@ -439,10 +383,10 @@ public class Menu_drawer {
 
     /** Sign Out */
     public void signOut() {
-        clickMenu();
-        // Try "Sign Out" first, then "Logout"
-        if (!clickByMenuText("Signout")) {
-            clickByMenuText("Logout");
+        try {
+            navigateToMenuText("Signout");
+        } catch (Exception signOutMissing) {
+            navigateToMenuText("Logout");
         }
     }
 
@@ -507,6 +451,52 @@ public class Menu_drawer {
      * Clicks a WebElement that was located via @FindBy (resource-id).
      * Waits for it to be clickable first.
      */
+    private boolean isDrawerOpen() {
+        By closeButton = By.xpath("//android.widget.ImageButton[@content-desc='Close navigation drawer']");
+        return driver.findElements(closeButton).stream().anyMatch(WebElement::isDisplayed);
+    }
+
+    private void navigateToResourceId(String id, String label) {
+        clickMenu();
+        String fullId = "com.orange.payroll:id/" + id;
+        By locator = By.xpath("//*[@resource-id='" + DRAWER_ID + "']//*[@resource-id='" + fullId + "']");
+        WebElement item = wait.until(ExpectedConditions.elementToBeClickable(locator));
+        item.click();
+        wait.until(d -> !isDrawerOpen());
+        System.out.println("Navigated to: " + label);
+    }
+
+    private void navigateToMenuText(String menuText) {
+        clickMenu();
+        By locator = By.xpath("//*[@resource-id='" + DRAWER_ID + "']//*[@resource-id='" + MENU_TEXT_ID
+                + "' and @text=\"" + menuText + "\"]");
+        List<WebElement> matches = driver.findElements(locator);
+        WebElement item = matches.stream().filter(WebElement::isDisplayed).findFirst().orElse(null);
+        if (item == null) {
+            String scopedScroll = "new UiScrollable(new UiSelector().resourceId(\"" + DRAWER_ID + "\"))"
+                    + ".scrollIntoView(new UiSelector().resourceId(\"" + MENU_TEXT_ID + "\").text(\""
+                    + menuText + "\"))";
+            try {
+                driver.findElement(AppiumBy.androidUIAutomator(scopedScroll));
+            } catch (Exception scopedScrollFailed) {
+                String fallbackScroll = "new UiScrollable(new UiSelector().scrollable(true))"
+                        + ".scrollIntoView(new UiSelector().resourceId(\"" + MENU_TEXT_ID + "\").text(\""
+                        + menuText + "\"))";
+                driver.findElement(AppiumBy.androidUIAutomator(fallbackScroll));
+            }
+            item = wait.until(ExpectedConditions.elementToBeClickable(locator));
+        } else {
+            item = wait.until(ExpectedConditions.elementToBeClickable(item));
+        }
+        if (!menuText.equals(item.getText().trim())) {
+            throw new IllegalStateException("Expected drawer item '" + menuText + "' but found '"
+                    + item.getText() + "'");
+        }
+        item.click();
+        wait.until(d -> !isDrawerOpen());
+        System.out.println("Navigated to: " + menuText);
+    }
+
     private void click(WebElement element, String label) {
         try {
             wait.until(ExpectedConditions.elementToBeClickable(element)).click();

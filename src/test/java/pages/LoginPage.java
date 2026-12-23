@@ -1,105 +1,105 @@
 package pages;
 
 import io.appium.java_client.android.AndroidDriver;
+import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
-import org.openqa.selenium.By;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
 
+/** Page actions for server connection and app login. */
 public class LoginPage {
+    private final AndroidDriver driver;
 
-    AndroidDriver driver;
+    @FindBy(id = "com.orange.payroll:id/rl_next_screen")
+    private WebElement nextScreen;
+    @FindBy(id = "com.orange.payroll:id/input_email")
+    private WebElement username;
+    @FindBy(id = "com.orange.payroll:id/input_password")
+    private WebElement password;
+    @FindBy(id = "com.orange.payroll:id/buttonLogin")
+    private WebElement loginButton;
+    @FindBy(id = "com.orange.payroll:id/buttonServerConnection")
+    private WebElement serverButton;
+    @FindBy(id = "com.orange.payroll:id/serverName")
+    private WebElement serverNameField;
+    @FindBy(id = "com.orange.payroll:id/btn_connect")
+    private WebElement connectButton;
+    @FindBy(id = "com.orange.payroll:id/btnYes")
+    private WebElement serverConnectedOkButton;
 
     public LoginPage(AndroidDriver driver) {
         this.driver = driver;
         PageFactory.initElements(driver, this);
     }
 
-    // Next screen
-    @FindBy(id = "com.orange.payroll:id/rl_next_screen")
-    WebElement nextScreen;
+    public void login(String server, String user, String pass) throws InterruptedException {
+        if (isAuthenticated()) {
+            System.out.println("Authenticated session already active; keeping the current suite user.");
+            return;
+        }
 
-    @FindBy(id = "com.orange.payroll:id/input_email")
-    WebElement username;
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(25));
+        By nextScreenLocator = By.id("com.orange.payroll:id/rl_next_screen");
+        wait.until(d -> isLoginScreenVisible() || isAuthenticated()
+                || !d.findElements(nextScreenLocator).isEmpty());
 
-    @FindBy(id = "com.orange.payroll:id/input_password")
-    WebElement password;
+        for (int attempt = 0; attempt < 3 && !isLoginScreenVisible() && !isAuthenticated(); attempt++) {
+            String pageBeforeTap = driver.getPageSource();
+            wait.until(ExpectedConditions.elementToBeClickable(nextScreen)).click();
+            wait.until(d -> isLoginScreenVisible() || isAuthenticated()
+                    || !d.getPageSource().equals(pageBeforeTap));
+        }
 
-    @FindBy(id = "com.orange.payroll:id/buttonLogin")
-    WebElement loginBtn;
-
-    @FindBy(id = "com.orange.payroll:id/buttonServerConnection")
-    WebElement serverBtn;
-
-    @FindBy(id = "com.orange.payroll:id/serverName")
-    WebElement serverName;
-
-    @FindBy(id = "android:id/button3")
-    WebElement okbutton;
-
-    @FindBy(id = "com.orange.payroll:id/btn_connect")
-    WebElement connectBtn;
-
-    @FindBy(id = "com.orange.payroll:id/btnYes")
-    WebElement SuccessValidation;
-
-    @FindBy(className = "android.widget.ImageButton")
-    WebElement Menu;
-
-
-    // =============================
-    // LOGIN FLOW
-    // =============================
-
-    public void login(String sn, String user, String pass) throws InterruptedException {
-
-        // Check if Login screen is already visible
-        boolean isLoginScreen = driver.findElements(
-                By.id("com.orange.payroll:id/input_email")).size() > 0;
-
-        // If NOT login screen → click next screen
-        if (!isLoginScreen) {
-
-            System.out.println("Next screen detected → navigating...");
-
-            // Click next screen twice (if present)
-            for (int i = 0; i < 2; i++) {
-                if (driver.findElements(By.id("com.orange.payroll:id/rl_next_screen")).size() > 0) {
-                    nextScreen.click();
-                } else {
-                    break;
-                }
+        if (isAuthenticated()) return;
+        if (!isLoginScreenVisible()) {
+            try {
+                wait.until(d -> isLoginScreenVisible() || isAuthenticated());
+            } catch (Exception e) {
+                String source = driver.getPageSource();
+                throw new IllegalStateException("App did not reach login after onboarding. Current UI: "
+                        + source, e);
             }
-        } else {
-            System.out.println("Already on Login screen → skipping next screen");
         }
+        if (isAuthenticated()) return;
 
-        // Server Connection
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(20));
-
-        if (driver.findElements(By.id("com.orange.payroll:id/buttonServerConnection")).size() > 0) {
-
-            wait.until(ExpectedConditions.elementToBeClickable(serverBtn)).click();
-
-            WebElement serverField = wait.until(
-                    ExpectedConditions.visibilityOf(serverName));
-
-            serverField.click();
+        if (!driver.findElements(By.id("com.orange.payroll:id/buttonServerConnection")).isEmpty()) {
+            wait.until(ExpectedConditions.elementToBeClickable(serverButton)).click();
+            WebElement serverField = wait.until(ExpectedConditions.visibilityOf(serverNameField));
             serverField.clear();
-            serverField.sendKeys(sn);
-
-            wait.until(ExpectedConditions.elementToBeClickable(connectBtn)).click();
-
-            wait.until(ExpectedConditions.elementToBeClickable(SuccessValidation)).click();
+            serverField.sendKeys(server);
+            wait.until(ExpectedConditions.elementToBeClickable(connectButton)).click();
+            wait.until(ExpectedConditions.elementToBeClickable(serverConnectedOkButton)).click();
+            wait.until(d -> isLoginScreenVisible() || isAuthenticated());
+            if (isAuthenticated()) return;
         }
 
-        // Login
+        wait.until(ExpectedConditions.visibilityOf(username)).clear();
         username.sendKeys(user);
+        password.clear();
         password.sendKeys(pass);
-        loginBtn.click();
+        wait.until(ExpectedConditions.elementToBeClickable(loginButton)).click();
+        wait.until(d -> isAuthenticated());
+    }
+
+    public boolean isLoginScreenVisible() {
+        return !driver.findElements(By.id("com.orange.payroll:id/input_email")).isEmpty();
+    }
+
+    public boolean isAuthenticated() {
+        return !driver.findElements(By.xpath("//android.widget.TextView[@text='Dashboard']")).isEmpty()
+                || !driver.findElements(By.id("com.orange.payroll:id/refreshImgView")).isEmpty();
+    }
+
+    public boolean waitForLoginScreen() {
+        try {
+            new WebDriverWait(driver, Duration.ofSeconds(20)).until(d -> isLoginScreenVisible());
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
     }
 }

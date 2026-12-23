@@ -16,6 +16,7 @@
          LISTENERS – auto-generate all reports
     ================================================================ -->
     <listeners>
+        <listener class-name="listeners.MultiUserSuiteListener"/>
         <listener class-name="listeners.ExtentReportListener"/>
         <listener class-name="listeners.TestNGReportListener"/>
     </listeners>
@@ -112,7 +113,6 @@
             <class name="tests.BirthdayAnniversaryTest"/>
             <class name="tests.TicketApplicationTest"/>
             <class name="tests.SurveyTest"/>
-            <class name="tests.PolicyDocumentsTest"/>
             <class name="tests.ExitApplicationTest"/>
         </classes>
     </test>
@@ -136,6 +136,13 @@
                     <include name="verifyRecordCountAndActualCount"/>
                 </methods>
             </class>
+        </classes>
+    </test>
+
+    <!-- Run last because this flow explicitly logs out at its final step. -->
+    <test name="Policy_Documents_End_To_End">
+        <classes>
+            <class name="tests.PolicyDocumentsTest"/>
         </classes>
     </test>
 
